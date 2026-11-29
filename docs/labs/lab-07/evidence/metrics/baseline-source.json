@@ -1,0 +1,30 @@
+{
+  "main_commit": "7a737a44a38eb9334fa11f28202bbb878967a95e",
+  "run": {
+    "id": 46029433147,
+    "head_sha": "7a737a44a38eb9334fa11f28202bbb878967a95e",
+    "event": "push",
+    "created_at": "2026-11-27T15:57:28Z",
+    "updated_at": "2026-11-27T16:01:24Z",
+    "conclusion": "success",
+    "html_url": "https://github.com/MiMikoChAn913/inventory-borrowing-system/actions/runs/46029433147"
+  },
+  "jobs": [
+    {
+      "id": 140609167202,
+      "name": "test / test-and-docker",
+      "conclusion": "success",
+      "started_at": "2026-11-27T15:57:30Z",
+      "completed_at": "2026-11-27T15:58:48Z",
+      "html_url": "https://github.com/MiMikoChAn913/inventory-borrowing-system/actions/runs/46029433147/job/140609167202"
+    },
+    {
+      "id": 140609799549,
+      "name": "deploy",
+      "conclusion": "success",
+      "started_at": "2026-11-27T15:58:53Z",
+      "completed_at": "2026-11-27T16:01:23Z",
+      "html_url": "https://github.com/MiMikoChAn913/inventory-borrowing-system/actions/runs/46029433147/job/140609799549"
+    }
+  ]
+}

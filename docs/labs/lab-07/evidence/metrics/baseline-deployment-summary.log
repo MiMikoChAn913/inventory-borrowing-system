@@ -1,0 +1,4 @@
+deploy	UNKNOWN STEP	2026-11-27T16:01:14.0156763Z Service [inventory-borrowing] revision [inventory-borrowing-00007-kxx] has been deployed and is serving 100 percent of traffic.
+deploy	UNKNOWN STEP	2026-11-27T16:01:16.1614726Z Deployed asia-southeast1-docker.pkg.dev/inventory-borrow-cpe334/inventory/inventory-borrowing@sha256:48236a1c74c9f039306a894f85c24b612aab734ae8691cbc4aa3a920fe4ee533 to https://inventory-borrowing-4bhkmkbela-as.a.run.app
+deploy	UNKNOWN STEP	2026-11-27T16:01:19.0437379Z PASS login and authenticated inventory read
+deploy	UNKNOWN STEP	2026-11-27T16:01:19.0437895Z PASS health, readiness/database, and HTML
