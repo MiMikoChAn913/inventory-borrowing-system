@@ -23,6 +23,9 @@ const credentials = {
 
 let item;
 
+// Sprint 2 (FR-08): new requests carry a due date; today + 7 in Bangkok.
+const dueDate = new Date(Date.now() + 7 * 60 * 60 * 1000 + 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+
 before(async () => {
   await db.borrowRequest.deleteMany();
   await db.session.deleteMany();
@@ -100,11 +103,12 @@ test("AC-AUTH-03: borrower cannot perform custodian operation", async () => {
   assert.equal(response.body.error.code, "FORBIDDEN");
 });
 
-test("AC-BR-01/04/05: request, approval and return persist through the API and database", async () => {
+test("AC-BR-01/04, AC-RET-01/02 (S2 rev of AC-BR-05): request, approval, return and confirmation persist through the API and database", async () => {
   const created = await borrower.post("/api/borrow-requests").send({
     itemId: item.id,
     quantity: 1,
     purpose: "Use in the CPE 334 classroom demonstration",
+    dueDate,
   });
   assert.equal(created.status, 201);
   assert.equal(created.body.request.status, "PENDING");
@@ -120,9 +124,16 @@ test("AC-BR-01/04/05: request, approval and return persist through the API and d
   const forbiddenReturn = await otherBorrower.post(`/api/borrow-requests/${requestId}/return`);
   assert.equal(forbiddenReturn.status, 403);
 
+  // Sprint 2 revision (F-08, FR-06/BR-06 v2.0): the Borrower's return is a report;
+  // stock is restored only when the Custodian confirms.
   const returned = await borrower.post(`/api/borrow-requests/${requestId}/return`);
   assert.equal(returned.status, 200);
-  assert.equal(returned.body.request.status, "RETURNED");
+  assert.equal(returned.body.request.status, "RETURN_REQUESTED");
+  assert.equal((await db.item.findUnique({ where: { id: item.id } })).availableQuantity, 1);
+
+  const confirmed = await custodian.post(`/api/borrow-requests/${requestId}/confirm-return`);
+  assert.equal(confirmed.status, 200);
+  assert.equal(confirmed.body.request.status, "RETURNED");
 
   const persisted = await db.borrowRequest.findUnique({ where: { id: requestId } });
   const afterReturn = await db.item.findUnique({ where: { id: item.id } });
@@ -140,6 +151,7 @@ test("AC-BR-03: approval rejects unavailable quantity without changing stock", a
     itemId: item.id,
     quantity: 2,
     purpose: "Reserve all projectors for a test",
+    dueDate,
   });
   assert.equal(created.status, 201);
 

@@ -103,4 +103,9 @@ export const createBorrowService = (db) => ({
       });
     });
   },
+
+  // Sprint 2 F-08 (Issue #27) interface stub committed with the RED tests: no behaviour yet.
+  async confirmReturn(_user, _requestId) {
+    return undefined;
+  },
 });
