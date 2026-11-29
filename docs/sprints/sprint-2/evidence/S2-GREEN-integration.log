@@ -1,0 +1,23 @@
+# GREEN run, 2026-11-29T21:15:13+08:00, commit f570c44
+$ node --test --test-concurrency=1 tests/integration/*.test.js
+[dotenv@17.2.3] injecting env (0) from ..\.env -- tip: 📡 add observability to secrets: https://dotenvx.com/ops
+✔ AC-AUTH-01: protected endpoint rejects unauthenticated request (245.7011ms)
+✔ AC-AUTH-02: invalid password is rejected and valid users receive sessions (163.3973ms)
+✔ AC-AUTH-03: borrower cannot perform custodian operation (22.636ms)
+✔ AC-BR-01/04, AC-RET-01/02 (S2 rev of AC-BR-05): request, approval, return and confirmation persist through the API and database (259.6103ms)
+✔ AC-BR-03: approval rejects unavailable quantity without changing stock (78.1888ms)
+✔ AC-AUTH-04: logout invalidates the stored session (31.2041ms)
+[dotenv@17.2.3] injecting env (0) from ..\.env -- tip: ⚙️  write to custom object with { processEnv: myObject }
+✔ TEST-S2-I01 / AC-DUE-01,02: due date boundaries on request creation persist or reject (641.5837ms)
+✔ TEST-S2-I02 / AC-DUE-03,04: overdue list is custodian-only and contains only late APPROVED loans (124.3883ms)
+✔ TEST-S2-I03 / AC-DUE-05: a PENDING request past its due date cannot be approved (51.9379ms)
+✔ TEST-S2-I04 / AC-RET-01..04: two-step return restores stock once, with role and ownership checks (259.7227ms)
+✔ TEST-S2-I05 / AC-RET-05: a loan reported after its due date is marked returnedLate (147.987ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6850.5973
