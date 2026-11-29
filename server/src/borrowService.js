@@ -4,6 +4,7 @@ import {
   assertBorrowerOwnsRequest,
   assertPending,
   assertPositiveQuantity,
+  assertWithinRequestCap,
 } from "./domain/borrowRules.js";
 import { badRequest, notFound } from "./errors.js";
 
@@ -24,6 +25,7 @@ export const createBorrowService = (db) => ({
 
   async create(user, input) {
     assertPositiveQuantity(input.quantity);
+    assertWithinRequestCap(input.quantity);
     const item = await db.item.findUnique({ where: { id: input.itemId } });
     if (!item || !item.active) throw notFound("Active item not found.");
     assertAvailableQuantity(item.availableQuantity, input.quantity);
