@@ -41,6 +41,8 @@ const stamp = new Date().toISOString().replace(/[-:.TZ]/g, "").slice(0, 14);
 
 console.log(`# Deliverable 2 API demonstration`);
 console.log(`# target ${base} | started ${new Date().toISOString()} | Bangkok today ${bangkokDate(0)}`);
+const version = await anonymous.call("GET", "/api/version");
+console.log(`# /api/version -> ${version.status} ${JSON.stringify(version.body)}`);
 const health = await anonymous.call("GET", "/api/ready");
 console.log(`# /api/ready -> ${health.status} ${JSON.stringify(health.body)}`);
 

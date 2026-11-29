@@ -56,6 +56,10 @@ export const createApp = (db, { now } = {}) => {
   app.use(cookieParser());
 
   app.get("/api/health", (_req, res) => res.json({ status: "ok" }));
+  // Part E: identify the deployed build (commit baked in at image build, Cloud Run revision at runtime).
+  app.get("/api/version", (_req, res) =>
+    res.json({ commit: process.env.APP_COMMIT ?? "unknown", revision: process.env.K_REVISION ?? null }),
+  );
   app.get("/api/ready", async (_req, res) => {
     await db.$queryRaw`SELECT 1`;
     res.json({ status: "ready", db: "connected" });
