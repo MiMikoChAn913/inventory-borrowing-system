@@ -1,0 +1,94 @@
+# RED run, 2026-11-29T21:17:23+08:00, on top of 2ff61ba
+$ node --test --test-concurrency=1 tests/integration/sprint3.test.js
+[dotenv@17.2.3] injecting env (0) from ..\.env -- tip: 📡 add observability to secrets: https://dotenvx.com/ops
+✖ TEST-S3-I01 / AC-SRCH-01,02: search is case-insensitive over name and description, active items only (436.2238ms)
+✖ TEST-S3-I02 / AC-SRCH-03: overlong query is 400 and anonymous search is 401 (29.791ms)
+✖ TEST-S3-I03 / AC-RPT-01,02: utilization report reflects loans, statuses and overdue from the database (56.0762ms)
+✖ TEST-S3-I04 / AC-RPT-03: report is custodian-only (26.9645ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2541.0158
+
+✖ failing tests:
+
+test at tests\integration\sprint3.test.js:43:1
+✖ TEST-S3-I01 / AC-SRCH-01,02: search is case-insensitive over name and description, active items only (436.2238ms)
+  AssertionError [ERR_ASSERTION]: q=projector
+  + actual - expected
+  
+    [
+      '356a1f10-413d-46e2-989a-3557406e3d18',
+  +   '552f271b-f9ab-4f06-8c38-a189f68d9faa',
+      '673b43d6-9ad7-4f52-bcbb-1af1190eb09d'
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/Users/poww/Documents/Ploy%20Study/team-inventory-sprint2/server/tests/integration/sprint3.test.js:52:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ '356a1f10-413d-46e2-989a-3557406e3d18', '552f271b-f9ab-4f06-8c38-a189f68d9faa', '673b43d6-9ad7-4f52-bcbb-1af1190eb09d' ],
+    expected: [ '356a1f10-413d-46e2-989a-3557406e3d18', '673b43d6-9ad7-4f52-bcbb-1af1190eb09d' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\integration\sprint3.test.js:58:1
+✖ TEST-S3-I02 / AC-SRCH-03: overlong query is 400 and anonymous search is 401 (29.791ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  200 !== 400
+  
+      at TestContext.<anonymous> (file:///C:/Users/poww/Documents/Ploy%20Study/team-inventory-sprint2/server/tests/integration/sprint3.test.js:60:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 200,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\integration\sprint3.test.js:65:1
+✖ TEST-S3-I03 / AC-RPT-01,02: utilization report reflects loans, statuses and overdue from the database (56.0762ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 200
+  
+      at TestContext.<anonymous> (file:///C:/Users/poww/Documents/Ploy%20Study/team-inventory-sprint2/server/tests/integration/sprint3.test.js:73:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\integration\sprint3.test.js:85:1
+✖ TEST-S3-I04 / AC-RPT-03: report is custodian-only (26.9645ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 403
+  
+      at TestContext.<anonymous> (file:///C:/Users/poww/Documents/Ploy%20Study/team-inventory-sprint2/server/tests/integration/sprint3.test.js:87:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 403,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,78 @@
+# RED run, 2026-11-29T21:17:23+08:00, tests on top of Sprint 3 contract commit 2ff61ba (app = Sprint 2 f570c44 + report stub)
+$ node --test tests/unit/reports.test.js
+✖ TEST-S3-U01 / AC-RPT-01: on-loan units are APPROVED + RETURN_REQUESTED and counts are per status (1.5118ms)
+✖ TEST-S3-U02 / AC-RPT-01: a stock/loan mismatch is reported as inconsistent, not hidden (0.2791ms)
+✖ TEST-S3-U03 / AC-RPT-02: only APPROVED loans past due count as overdue (0.2382ms)
+✖ TEST-S3-U04 / AC-RPT-01: totals equal the sum of item rows (5.7671ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 309.7486
+
+✖ failing tests:
+
+test at tests\unit\reports.test.js:11:1
+✖ TEST-S3-U01 / AC-RPT-01: on-loan units are APPROVED + RETURN_REQUESTED and counts are per status (1.5118ms)
+  TypeError: Cannot read properties of undefined (reading 'itemId')
+      at TestContext.<anonymous> (file:///C:/Users/poww/Documents/Ploy%20Study/team-inventory-sprint2/server/tests/unit/reports.test.js:18:20)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)
+
+test at tests\unit\reports.test.js:24:1
+✖ TEST-S3-U02 / AC-RPT-01: a stock/loan mismatch is reported as inconsistent, not hidden (0.2791ms)
+  TypeError: Cannot read properties of undefined (reading 'onLoanQuantity')
+      at TestContext.<anonymous> (file:///C:/Users/poww/Documents/Ploy%20Study/team-inventory-sprint2/server/tests/unit/reports.test.js:27:20)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)
+
+test at tests\unit\reports.test.js:31:1
+✖ TEST-S3-U03 / AC-RPT-02: only APPROVED loans past due count as overdue (0.2382ms)
+  TypeError: Cannot read properties of undefined (reading 'overdueCount')
+      at TestContext.<anonymous> (file:///C:/Users/poww/Documents/Ploy%20Study/team-inventory-sprint2/server/tests/unit/reports.test.js:36:69)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+
+test at tests\unit\reports.test.js:39:1
+✖ TEST-S3-U04 / AC-RPT-01: totals equal the sum of item rows (5.7671ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   available: undefined,
+  +   onLoan: undefined,
+  +   overdue: undefined,
+  +   total: undefined
+  -   available: 10,
+  -   onLoan: 4,
+  -   overdue: 1,
+  -   total: 14
+    }
+  
+      at TestContext.<anonymous> (file:///C:/Users/poww/Documents/Ploy%20Study/team-inventory-sprint2/server/tests/unit/reports.test.js:45:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { total: undefined, available: undefined, onLoan: undefined, overdue: undefined },
+    expected: { total: 14, available: 10, onLoan: 4, overdue: 1 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

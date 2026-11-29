@@ -1,0 +1,128 @@
+# RED run, 2026-11-29T21:11:52+08:00, tests on top of contract commit 8637342
+$ node --test --test-concurrency=1 tests/integration/*.test.js
+[dotenv@17.2.3] injecting env (0) from ..\.env -- tip: ⚙️  write to custom object with { processEnv: myObject }
+✔ AC-AUTH-01: protected endpoint rejects unauthenticated request (298.6461ms)
+✔ AC-AUTH-02: invalid password is rejected and valid users receive sessions (194.0232ms)
+✔ AC-AUTH-03: borrower cannot perform custodian operation (32.3918ms)
+✖ AC-BR-01/04, AC-RET-01/02 (S2 rev of AC-BR-05): request, approval, return and confirmation persist through the API and database (225.8029ms)
+✔ AC-BR-03: approval rejects unavailable quantity without changing stock (96.0186ms)
+✔ AC-AUTH-04: logout invalidates the stored session (33.9272ms)
+[dotenv@17.2.3] injecting env (0) from ..\.env -- tip: ⚙️  suppress all logs with { quiet: true }
+✖ TEST-S2-I01 / AC-DUE-01,02: due date boundaries on request creation persist or reject (549.9144ms)
+✖ TEST-S2-I02 / AC-DUE-03,04: overdue list is custodian-only and contains only late APPROVED loans (57.68ms)
+✖ TEST-S2-I03 / AC-DUE-05: a PENDING request past its due date cannot be approved (74.6121ms)
+✖ TEST-S2-I04 / AC-RET-01..04: two-step return restores stock once, with role and ownership checks (197.9263ms)
+✖ TEST-S2-I05 / AC-RET-05: a loan reported after its due date is marked returnedLate (102.6415ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 5
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6844.9092
+
+✖ failing tests:
+
+test at tests\integration\api.test.js:106:1
+✖ AC-BR-01/04, AC-RET-01/02 (S2 rev of AC-BR-05): request, approval, return and confirmation persist through the API and database (225.8029ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'RETURNED'
+  - 'RETURN_REQUESTED'
+           ^
+  
+      at TestContext.<anonymous> (file:///C:/Users/poww/Documents/Ploy%20Study/team-inventory-sprint2/server/tests/integration/api.test.js:131:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'RETURNED',
+    expected: 'RETURN_REQUESTED',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\integration\sprint2.test.js:61:1
+✖ TEST-S2-I01 / AC-DUE-01,02: due date boundaries on request creation persist or reject (549.9144ms)
+  TypeError: Cannot read properties of null (reading 'toISOString')
+      at TestContext.<anonymous> (file:///C:/Users/poww/Documents/Ploy%20Study/team-inventory-sprint2/server/tests/integration/sprint2.test.js:71:29)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)
+
+test at tests\integration\sprint2.test.js:82:1
+✖ TEST-S2-I02 / AC-DUE-03,04: overdue list is custodian-only and contains only late APPROVED loans (57.68ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 200
+  
+      at TestContext.<anonymous> (file:///C:/Users/poww/Documents/Ploy%20Study/team-inventory-sprint2/server/tests/integration/sprint2.test.js:99:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\integration\sprint2.test.js:114:1
+✖ TEST-S2-I03 / AC-DUE-05: a PENDING request past its due date cannot be approved (74.6121ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  200 !== 409
+  
+      at TestContext.<anonymous> (file:///C:/Users/poww/Documents/Ploy%20Study/team-inventory-sprint2/server/tests/integration/sprint2.test.js:124:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 200,
+    expected: 409,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\integration\sprint2.test.js:129:1
+✖ TEST-S2-I04 / AC-RET-01..04: two-step return restores stock once, with role and ownership checks (197.9263ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'RETURNED'
+  - 'RETURN_REQUESTED'
+           ^
+  
+      at TestContext.<anonymous> (file:///C:/Users/poww/Documents/Ploy%20Study/team-inventory-sprint2/server/tests/integration/sprint2.test.js:144:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'RETURNED',
+    expected: 'RETURN_REQUESTED',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\integration\sprint2.test.js:166:1
+✖ TEST-S2-I05 / AC-RET-05: a loan reported after its due date is marked returnedLate (102.6415ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 200
+  
+      at TestContext.<anonymous> (file:///C:/Users/poww/Documents/Ploy%20Study/team-inventory-sprint2/server/tests/integration/sprint2.test.js:178:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

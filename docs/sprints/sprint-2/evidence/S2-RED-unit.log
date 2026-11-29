@@ -1,0 +1,203 @@
+# RED run, 2026-11-29T21:11:50+08:00, tests on top of contract commit 8637342 (app code = staging de4ff93 + interface stubs)
+$ node --test tests/unit/*.test.js
+✔ AC-BR-01: positive quantity within available stock is accepted (3.2478ms)
+✔ AC-BR-02: quantity must be a positive whole number (1.5465ms)
+✔ AC-BR-03: request greater than available stock is rejected (2.4932ms)
+✔ AC-BR-04: only pending requests can be reviewed (0.6417ms)
+✔ AC-BR-05: only approved requests can be returned (0.8358ms)
+✔ AC-AUTH-03: borrower cannot return another borrower's request (2.3004ms)
+✔ BR-05 #20: non-owner returning another borrower's RETURNED request gets 403 and nothing changes (4.474ms)
+✔ BR-05 #20: non-owner returning another borrower's PENDING request gets 403 and nothing changes (0.696ms)
+✔ BR-05 #20: non-owner returning another borrower's REJECTED request gets 403 and nothing changes (0.5634ms)
+✔ AC-BR-05 #20: owner still gets 409 for a request that is not APPROVED (0.8174ms)
+✖ TEST-S2-U01 / AC-DUE-01,02: due date window is today..today+14 inclusive (6.6945ms)
+✖ TEST-S2-U02 / AC-DUE-02: 'today' is the Bangkok calendar day, not the UTC day (2.2343ms)
+✖ TEST-S2-U03 / AC-DUE-01: due moment is the end of the Bangkok day (0.4687ms)
+✖ TEST-S2-U04 / AC-DUE-03: only APPROVED loans past their due moment are overdue (2.7368ms)
+✖ TEST-S2-U05 / AC-RET-05: returnedLate compares the reported hand-over with the due moment (0.791ms)
+✖ TEST-S2-U06 / AC-DUE-05: approval is refused once the due date has passed (7.584ms)
+✖ TEST-S2-U07 / AC-RET-01: owner's return report does not restore stock (3.7981ms)
+✖ TEST-S2-U08 / AC-RET-02,03: custodian confirmation restores stock exactly once (0.9545ms)
+✖ TEST-S2-U09 / AC-RET-03: confirming a APPROVED request is a conflict and stock is unchanged (0.7961ms)
+✖ TEST-S2-U09 / AC-RET-03: confirming a PENDING request is a conflict and stock is unchanged (0.6066ms)
+✖ TEST-S2-U09 / AC-RET-03: confirming a REJECTED request is a conflict and stock is unchanged (0.7014ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 10
+ℹ fail 11
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 651.1874
+
+✖ failing tests:
+
+test at tests\unit\dueDates.test.js:15:1
+✖ TEST-S2-U01 / AC-DUE-01,02: due date window is today..today+14 inclusive (6.6945ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception (isBadRequest): expected 400 for 2026-11-28
+      at TestContext.<anonymous> (file:///C:/Users/poww/Documents/Ploy%20Study/team-inventory-sprint2/server/tests/unit/dueDates.test.js:19:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tests\unit\dueDates.test.js:23:1
+✖ TEST-S2-U02 / AC-DUE-02: 'today' is the Bangkok calendar day, not the UTC day (2.2343ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - '2026-11-30'
+  
+      at TestContext.<anonymous> (file:///C:/Users/poww/Documents/Ploy%20Study/team-inventory-sprint2/server/tests/unit/dueDates.test.js:25:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: '2026-11-30',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\unit\dueDates.test.js:30:1
+✖ TEST-S2-U03 / AC-DUE-01: due moment is the end of the Bangkok day (0.4687ms)
+  TypeError: Cannot read properties of null (reading 'toISOString')
+      at TestContext.<anonymous> (file:///C:/Users/poww/Documents/Ploy%20Study/team-inventory-sprint2/server/tests/unit/dueDates.test.js:31:44)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+
+test at tests\unit\dueDates.test.js:34:1
+✖ TEST-S2-U04 / AC-DUE-03: only APPROVED loans past their due moment are overdue (2.7368ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///C:/Users/poww/Documents/Ploy%20Study/team-inventory-sprint2/server/tests/unit/dueDates.test.js:40:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\unit\dueDates.test.js:47:1
+✖ TEST-S2-U05 / AC-RET-05: returnedLate compares the reported hand-over with the due moment (0.791ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///C:/Users/poww/Documents/Ploy%20Study/team-inventory-sprint2/server/tests/unit/dueDates.test.js:52:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\unit\returnConfirmation.test.js:35:1
+✖ TEST-S2-U06 / AC-DUE-05: approval is refused once the due date has passed (7.584ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection (isConflict).
+      at async TestContext.<anonymous> (file:///C:/Users/poww/Documents/Ploy%20Study/team-inventory-sprint2/server/tests/unit/returnConfirmation.test.js:44:3)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at tests\unit\returnConfirmation.test.js:50:1
+✖ TEST-S2-U07 / AC-RET-01: owner's return report does not restore stock (3.7981ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'RETURNED'
+  - 'RETURN_REQUESTED'
+           ^
+  
+      at TestContext.<anonymous> (file:///C:/Users/poww/Documents/Ploy%20Study/team-inventory-sprint2/server/tests/unit/returnConfirmation.test.js:57:10)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'RETURNED',
+    expected: 'RETURN_REQUESTED',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\unit\returnConfirmation.test.js:63:1
+✖ TEST-S2-U08 / AC-RET-02,03: custodian confirmation restores stock exactly once (0.9545ms)
+  TypeError: Cannot read properties of undefined (reading 'status')
+      at TestContext.<anonymous> (file:///C:/Users/poww/Documents/Ploy%20Study/team-inventory-sprint2/server/tests/unit/returnConfirmation.test.js:70:26)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+
+test at tests\unit\returnConfirmation.test.js:80:3
+✖ TEST-S2-U09 / AC-RET-03: confirming a APPROVED request is a conflict and stock is unchanged (0.7961ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection (isConflict).
+      at async TestContext.<anonymous> (file:///C:/Users/poww/Documents/Ploy%20Study/team-inventory-sprint2/server/tests/unit/returnConfirmation.test.js:86:5)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at tests\unit\returnConfirmation.test.js:80:3
+✖ TEST-S2-U09 / AC-RET-03: confirming a PENDING request is a conflict and stock is unchanged (0.6066ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection (isConflict).
+      at async TestContext.<anonymous> (file:///C:/Users/poww/Documents/Ploy%20Study/team-inventory-sprint2/server/tests/unit/returnConfirmation.test.js:86:5)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at tests\unit\returnConfirmation.test.js:80:3
+✖ TEST-S2-U09 / AC-RET-03: confirming a REJECTED request is a conflict and stock is unchanged (0.7014ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection (isConflict).
+      at async TestContext.<anonymous> (file:///C:/Users/poww/Documents/Ploy%20Study/team-inventory-sprint2/server/tests/unit/returnConfirmation.test.js:86:5)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'rejects',
+    diff: 'simple'
+  }

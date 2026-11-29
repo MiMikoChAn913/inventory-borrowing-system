@@ -13,6 +13,7 @@ import {
   SESSION_COOKIE,
 } from "./auth.js";
 import { createBorrowService } from "./borrowService.js";
+import { buildUtilizationReport } from "./domain/reports.js";
 import { AppError } from "./errors.js";
 
 const loginSchema = z.object({
@@ -28,7 +29,11 @@ const requestSchema = z.object({
   itemId: z.uuid(),
   quantity: z.number().int().min(1).max(1000),
   purpose: z.string().trim().min(3).max(500),
+  // Sprint 2 F-07 (BR-09): format here; the today..today+14 window is a domain rule in the service.
+  dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Due date must use YYYY-MM-DD."),
 });
+// Sprint 3 F-09 (FR-10): optional catalogue search text.
+const itemQuerySchema = z.object({ q: z.string().trim().max(100).optional() });
 const rejectionSchema = z.object({ reason: z.string().trim().min(3).max(500) });
 
 const parse = (schema, body) => {
@@ -40,10 +45,10 @@ const parse = (schema, body) => {
   return result.data;
 };
 
-export const createApp = (db) => {
+export const createApp = (db, { now } = {}) => {
   const app = express();
   const auth = createAuth(db);
-  const borrowService = createBorrowService(db);
+  const borrowService = createBorrowService(db, now ? { now } : undefined);
 
   app.disable("x-powered-by");
   app.use(helmet());
@@ -51,6 +56,10 @@ export const createApp = (db) => {
   app.use(cookieParser());
 
   app.get("/api/health", (_req, res) => res.json({ status: "ok" }));
+  // Part E: identify the deployed build (commit baked in at image build, Cloud Run revision at runtime).
+  app.get("/api/version", (_req, res) =>
+    res.json({ commit: process.env.APP_COMMIT ?? "unknown", revision: process.env.K_REVISION ?? null }),
+  );
   app.get("/api/ready", async (_req, res) => {
     await db.$queryRaw`SELECT 1`;
     res.json({ status: "ready", db: "connected" });
@@ -79,9 +88,23 @@ export const createApp = (db) => {
 
   app.get("/api/auth/me", authenticated, (req, res) => res.json({ user: req.user }));
 
-  app.get("/api/items", authenticated, async (_req, res) => {
-    const items = await db.item.findMany({ where: { active: true }, orderBy: { name: "asc" } });
+  app.get("/api/items", authenticated, async (req, res) => {
+    const { q } = parse(itemQuerySchema, req.query);
+    const search = q
+      ? { OR: [{ name: { contains: q, mode: "insensitive" } }, { description: { contains: q, mode: "insensitive" } }] }
+      : {};
+    const items = await db.item.findMany({ where: { active: true, ...search }, orderBy: { name: "asc" } });
     res.json({ items });
+  });
+
+  // Sprint 3 F-09 (FR-11, BR-13): Custodian-only utilization report.
+  app.get("/api/reports/utilization", authenticated, requireRole("CUSTODIAN"), async (_req, res) => {
+    const items = await db.item.findMany({ where: { active: true }, orderBy: { name: "asc" } });
+    const requests = await db.borrowRequest.findMany({
+      where: { itemId: { in: items.map((item) => item.id) } },
+      select: { itemId: true, status: true, quantity: true, dueAt: true },
+    });
+    res.json(buildUtilizationReport(items, requests, now ? now() : new Date()));
   });
   app.post("/api/items", authenticated, requireRole("CUSTODIAN"), async (req, res) => {
     const input = parse(itemSchema, req.body);
@@ -95,6 +118,15 @@ export const createApp = (db) => {
     const requests = await borrowService.listForUser(req.user);
     res.json({ requests });
   });
+  app.get(
+    "/api/borrow-requests/overdue",
+    authenticated,
+    requireRole("CUSTODIAN"),
+    async (_req, res) => {
+      const requests = await borrowService.listOverdue();
+      res.json({ requests });
+    },
+  );
   app.post(
     "/api/borrow-requests",
     authenticated,
@@ -129,6 +161,16 @@ export const createApp = (db) => {
     requireRole("BORROWER"),
     async (req, res) => {
       const request = await borrowService.returnItem(req.user, req.params.id);
+      res.json({ request });
+    },
+  );
+
+  app.post(
+    "/api/borrow-requests/:id/confirm-return",
+    authenticated,
+    requireRole("CUSTODIAN"),
+    async (req, res) => {
+      const request = await borrowService.confirmReturn(req.user, req.params.id);
       res.json({ request });
     },
   );
