@@ -25,8 +25,8 @@ Files: U = `server/tests/unit/`, I = `server/tests/integration/`.
 | FR-08, BR-09 | F-07 Due dates | 2 | AC-DUE-01, AC-DUE-02 | TEST-S2-U01..U03, TEST-S2-I01 | U `dueDates.test.js`; I `sprint2.test.js` TEST-S2-I01 | Yes | Pass @ 766f8c4 (RED @ 6e6fea1) |
 | FR-09, BR-10 | F-07 Overdue | 2 | AC-DUE-03, AC-DUE-04 | TEST-S2-U04, TEST-S2-I02 | U `dueDates.test.js` TEST-S2-U04; I `sprint2.test.js` TEST-S2-I02 | Yes | Pass @ 766f8c4 |
 | BR-11 | F-07 x F-04 | 2 | AC-DUE-05 | TEST-S2-U06, TEST-S2-I03 | U `returnConfirmation.test.js` TEST-S2-U06; I `sprint2.test.js` TEST-S2-I03 | Yes | Pass @ 766f8c4 |
-| FR-08/09 UI | F-07 | 2 | AC-DUE-06 | TEST-S2-M01 manual | Manual on deployed revision | Yes | **Planned** (run after deploy) |
-| FR-06 v2.0 UI | F-08 | 2 | AC-RET-06 | TEST-S2-M02 manual | Manual on deployed revision | Yes | **Planned** (run after deploy) |
+| FR-08/09 UI | F-07 | 2 | AC-DUE-06 | TEST-S2-M01 manual | `docs/sprints/sprint-2/evidence/manual-ui-checks.md` | Yes | Pass (manual, local) @ 56228db; deployed re-check planned |
+| FR-06 v2.0 UI | F-08 | 2 | AC-RET-06 | TEST-S2-M02 manual | `docs/sprints/sprint-2/evidence/manual-ui-checks.md` | Yes | Pass (manual, local) @ 56228db; deployed re-check planned |
 | FR-10 | F-09 Search | 3 | AC-SRCH-01..03 | TEST-S3-I01, I02 | I `sprint3.test.js` TEST-S3-I01, I02 | Yes | Pass @ 766f8c4 (RED @ 2f2c5f2) |
 | FR-11, BR-13 | F-09 Report | 3 | AC-RPT-01..03 | TEST-S3-U01..U04, I03, I04 | U `reports.test.js`; I `sprint3.test.js` TEST-S3-I03, I04 | Yes | Pass @ 766f8c4 |
 | FR-11 (CSV) | F-09 Export | 3 | AC-RPT-04 | TEST-S3-I05 | - | No | **Planned** - uncovered |

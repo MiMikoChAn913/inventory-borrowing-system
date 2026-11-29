@@ -42,6 +42,13 @@ const marked = {
         for (; i < lines.length && /^\s*([-*]|\d+\.) /.test(lines[i]); i += 1) items.push(lines[i].replace(/^\s*([-*]|\d+\.) /, ""));
         const tag = ordered ? "ol" : "ul";
         out.push(`<${tag}>${items.map((item) => `<li>${inline(item)}</li>`).join("")}</${tag}>`);
+      } else if (/^!\[[^\]]*\]\([^)]+\)\s*$/.test(line)) {
+        // Images are embedded as data URIs (paths relative to the report folder) so the output is self-contained.
+        const [, alt, src] = line.match(/^!\[([^\]]*)\]\(([^)]+)\)/);
+        const bytes = readFileSync(new URL(src, new URL("../docs/deliverables/deliverable-2/", import.meta.url)));
+        const type = /\.png$/i.test(src) ? "image/png" : "image/jpeg";
+        out.push(`<figure><img alt="${escapeHtml(alt)}" src="data:${type};base64,${bytes.toString("base64")}"><figcaption>${inline(alt)}</figcaption></figure>`);
+        i += 1;
       } else if (line.startsWith("<div")) {
         out.push(line);
         i += 1;
@@ -111,6 +118,7 @@ code { font-family: Consolas, monospace; font-size: 8.5pt; background: #f4f4f4; 
 pre { background: #f6f6f6; border: 1px solid #ddd; padding: 6px; font-size: 7.6pt; white-space: pre-wrap; overflow-wrap: anywhere; }
 pre code { background: none; padding: 0; }
 .page-break { break-after: page; }
+figure { margin: 8px 0; break-inside: avoid; } figure img { max-width: 100%; border: 1px solid #ccc; } figcaption { font-size: 8pt; color: #555; }
 </style></head><body>${marked.parse(markdown)}</body></html>`;
 writeFileSync(out, html);
 console.log(`wrote ${out}`);

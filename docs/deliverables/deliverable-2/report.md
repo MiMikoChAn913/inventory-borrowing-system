@@ -90,13 +90,13 @@ The complete Sprint 2 contract (requirements, feature SDS and workflow, API/data
 | | AC-DUE-03 overdue flag | `isOverdue`, `present()` | TEST-S2-U04, I02 | Pass | ⟪S2_MAIN_SHA⟫ |
 | | AC-DUE-04 Custodian overdue list, Borrower 403 | `GET /overdue` | TEST-S2-I02; demo J2 | Pass | ⟪S2_MAIN_SHA⟫ |
 | | AC-DUE-05 no approval after due date | `assertNotPastDue` | TEST-S2-U06, I03 | Pass | ⟪S2_MAIN_SHA⟫ |
-| | AC-DUE-06 UI picker and badges | `App.jsx` | TEST-S2-M01 manual | ⟪pending manual on deployed⟫ | ⟪S2_MAIN_SHA⟫ |
+| | AC-DUE-06 UI picker and badges | `App.jsx` | TEST-S2-M01 manual (B-06e-1, B-06e-4) | Pass locally @ `56228db`; deployed re-check pending | ⟪S2_MAIN_SHA⟫ |
 | F-08 Return confirmation | AC-RET-01 report, no stock change | `returnItem` | TEST-S2-U07, I04; demo J1 | Pass | ⟪S2_MAIN_SHA⟫ |
 | | AC-RET-02 confirm restores stock in transaction | `confirmReturn` | TEST-S2-U08, I04; demo J1 | Pass | ⟪S2_MAIN_SHA⟫ |
 | | AC-RET-03 only RETURN_REQUESTED, once | conditional update | TEST-S2-U08, U09, I04 | Pass | ⟪S2_MAIN_SHA⟫ |
 | | AC-RET-04 Borrower confirm 403; non-owner 403 | `requireRole`, #20 guard | TEST-S2-I04; demo J1 | Pass | ⟪S2_MAIN_SHA⟫ |
 | | AC-RET-05 returnedLate | `isReturnedLate` | TEST-S2-U05, I05 | Pass | ⟪S2_MAIN_SHA⟫ |
-| | AC-RET-06 UI confirm button | `App.jsx` | TEST-S2-M02 manual | ⟪pending manual on deployed⟫ | ⟪S2_MAIN_SHA⟫ |
+| | AC-RET-06 UI confirm button | `App.jsx` | TEST-S2-M02 manual (B-06e-2, B-06e-3) | Pass locally @ `56228db`; deployed re-check pending | ⟪S2_MAIN_SHA⟫ |
 | Regression | AC-S2-REG | - | Full Sprint 1 + Lab 7 suite | Pass | ⟪S2_MAIN_SHA⟫ |
 
 No required Sprint 2 feature was moved to Sprint 3.
@@ -185,7 +185,25 @@ From `E-DEMO-local.log` (local candidate `e3b2cbc`, PostgreSQL 16, synthetic dat
 | B-06b | F-07 AC-DUE-04 | Borrower / Anonymous / Custodian | - | GET `/overdue` | 403 no data; 401; 200 | 403 (`requests` absent); 401; 200 |
 | B-06c | F-08 AC-RET-01..04 | Borrower, Custodian | Approved qty 2, stock 3 | report; borrower confirm; custodian confirm; confirm again | RETURN_REQUESTED stock 3; 403; RETURNED stock 5; 409 | as expected |
 | B-06d | AC-PERSIST-01 | Borrower (new session) | after B-06c | GET own requests | RETURNED with dueAt, returnRequestedAt, returnedAt | `dueAt 2026-12-06T16:59:59.999Z, returnRequestedAt 13:24:58.261Z, returnedAt 13:24:58.324Z, returnedLate false` |
-| B-06e | AC-DUE-06, AC-RET-06 | UI | deployed candidate | Screenshots: borrow dialog date picker; Custodian "ยืนยันรับคืน"; overdue panel | as contract §3.3 | ⟪SCREENSHOTS⟫ |
+| B-06e | AC-DUE-06, AC-RET-06 (TEST-S2-M01/M02, manual) | UI, both roles | local run of PR #30 head `56228db`; synthetic overdue + RETURN_REQUESTED rows | see screenshots below | as contract §3.3 | Pass locally; repeat on deployed candidate ⟪DEPLOYED_UI_CHECK⟫ |
+
+The UI screenshots below support the API evidence; they are not evidence of persistence or backend protection on their own (those are B-06b..d and the integration tests).
+
+**Screenshot B-06e-1 (TEST-S2-M01a, Custodian, `56228db`).** Expected: the overdue stat is 1 and the overdue panel lists the Projector loan due 28 พ.ย. 2569. Actual: as expected.
+
+![B-06e-1 Custodian overdue panel](../../sprints/sprint-2/evidence/S2-M01a-custodian-overdue-panel.jpg)
+
+**Screenshot B-06e-2 (TEST-S2-M02a, Custodian).** Expected: the overdue loan shows red "เกินกำหนด"; the Arduino kit shows "รอยืนยันการคืน" with a "ยืนยันรับคืน" button (stock 8/10). Actual: as expected.
+
+![B-06e-2 Custodian request list before confirmation](../../sprints/sprint-2/evidence/S2-M02a-custodian-before-confirm.jpg)
+
+**Screenshot B-06e-3 (TEST-S2-M02b, Custodian).** Expected: after clicking "ยืนยันรับคืน" the row becomes "คืนแล้ว". Actual: as expected. A database check afterwards showed Arduino kit `availableQuantity` 10, the request `RETURNED` with `returnedAt` 2026-11-29 13:49:58.896Z and `returnConfirmedById` set. The Borrower catalogue then showed "ว่าง 10".
+
+![B-06e-3 After custodian confirmation](../../sprints/sprint-2/evidence/S2-M02b-custodian-after-confirm.jpg)
+
+**Screenshot B-06e-4 (TEST-S2-M01b, Borrower).** Expected: the borrow dialog has a required "กำหนดคืน" picker defaulting to today + 7 (2026-12-06) with the 14-day hint, and the Lab 7 3-unit note is still present. Actual: as expected.
+
+![B-06e-4 Borrower due-date picker](../../sprints/sprint-2/evidence/S2-M01b-borrower-due-date-picker.jpg)
 
 ## B-07 Issue / PR chains (reviewed integration)
 
@@ -266,7 +284,7 @@ The complete current documents are in the appendices: **SRS v2.1** (Appendix SRS
 | CI `test-and-docker` (install, migrate, tests, build, Docker build) | PR #30 head `56228db` | run 46266987968 | success | | |
 | CI on release PR to main | ⟪CANDIDATE_SHA⟫ | ⟪run⟫ | ⟪⟫ | | |
 
-No failed or skipped automated tests. Not yet executed: manual UI checks TEST-S2-M01/M02, TEST-S3-M01 (run on the deployed candidate).
+No failed or skipped automated tests. Manual UI checks TEST-S2-M01/M02 passed locally on `56228db` (B-06e); their re-check on the deployed candidate and TEST-S3-M01 are not yet executed.
 
 ## E-03 Deployment
 
@@ -313,7 +331,7 @@ AI use: Claude Code (Anthropic) assisted Ploychanok with drafting contracts, tes
 ## E-07 Known limitations
 
 - The submitted candidate commit, CI run and Cloud Run revision are filled in only after the teammate-reviewed release; until then the verified version is the feature-branch head listed in the version table.
-- Manual UI checks and screenshots are pending deployment.
+- Manual UI checks were run locally (B-06e); the deployed re-check is pending.
 - CSV export and audit history are not implemented.
 
 # Appendices
