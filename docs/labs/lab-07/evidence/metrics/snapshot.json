@@ -1,0 +1,66 @@
+{
+  "repository": "MiMikoChAn913/inventory-borrowing-system",
+  "window_start": "2026-11-01T00:00:00+07:00",
+  "snapshot_utc": "2026-11-29T10:49:12.666122+00:00",
+  "snapshot_ict": "2026-11-29T17:49:12.666122+07:00",
+  "scope": "Baseline/pre-change snapshot; no Lab 7 implementation or new-release result claimed",
+  "baseline": {
+    "commit": "7a737a44a38eb9334fa11f28202bbb878967a95e",
+    "run_id": 46029433147,
+    "run_url": "https://github.com/MiMikoChAn913/inventory-borrowing-system/actions/runs/46029433147",
+    "revision": "inventory-borrowing-00007-kxx",
+    "image": "asia-southeast1-docker.pkg.dev/inventory-borrow-cpe334/inventory/inventory-borrowing@sha256:48236a1c74c9f039306a894f85c24b612aab734ae8691cbc4aa3a920fe4ee533",
+    "url": "https://inventory-borrowing-4bhkmkbela-as.a.run.app",
+    "test_job_id": 140609167202,
+    "deploy_job_id": 140609799549,
+    "unit": {
+      "tests": 10,
+      "pass": 10,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "integration": {
+      "tests": 6,
+      "pass": 6,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "totals": {
+      "tests": 16,
+      "pass": 16,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    }
+  },
+  "metrics": {
+    "completed_issues": 4,
+    "merged_prs": 9,
+    "baseline_test_results": {
+      "tests": 16,
+      "pass": 16,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "uat_defects": {
+      "total": 1,
+      "open": 0,
+      "closed": 1
+    },
+    "ci_run_outcomes": {
+      "cancelled": 2,
+      "failure": 1,
+      "success": 25
+    }
+  },
+  "definitions": {
+    "completed_issues": "Non-PR Issues closed as completed inside the window; other closure reasons excluded",
+    "merged_prs": "PRs merged inside the window, all target branches; list records targets",
+    "baseline_test_results": "Unit + PostgreSQL integration results from one named main-release run",
+    "uat_defects": "Issues opened in the window with both uat and bug labels; closed is a tracker state, not proof of partner acceptance",
+    "ci_run_outcomes": "ci-docker.yml only, all branches/events, distinct run IDs created in window, latest attempt/conclusion observed; cancelled and nonterminal runs retained"
+  }
+}

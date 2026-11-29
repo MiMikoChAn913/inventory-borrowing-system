@@ -1,0 +1,30 @@
+Source: https://github.com/MiMikoChAn913/inventory-borrowing-system/actions/runs/46029433147/job/140609167202
+Commit: 7a737a44a38eb9334fa11f28202bbb878967a95e
+Command recorded by workflow: pnpm test
+
+test / test-and-docker	UNKNOWN STEP	2026-11-27T15:58:02.3886230Z ✔ AC-BR-01: positive quantity within available stock is accepted (0.989465ms)
+test / test-and-docker	UNKNOWN STEP	2026-11-27T15:58:02.3896397Z ✔ AC-BR-02: quantity must be a positive whole number (1.184649ms)
+test / test-and-docker	UNKNOWN STEP	2026-11-27T15:58:02.3898355Z ✔ AC-BR-03: request greater than available stock is rejected (0.201786ms)
+test / test-and-docker	UNKNOWN STEP	2026-11-27T15:58:02.3899606Z ✔ AC-BR-04: only pending requests can be reviewed (0.22488ms)
+test / test-and-docker	UNKNOWN STEP	2026-11-27T15:58:02.3913811Z ✔ AC-BR-05: only approved requests can be returned (0.215502ms)
+test / test-and-docker	UNKNOWN STEP	2026-11-27T15:58:02.3920623Z ✔ AC-AUTH-03: borrower cannot return another borrower's request (0.200774ms)
+test / test-and-docker	UNKNOWN STEP	2026-11-27T15:58:02.4021776Z ✔ BR-05 #20: non-owner returning another borrower's RETURNED request gets 403 and nothing changes (2.301611ms)
+test / test-and-docker	UNKNOWN STEP	2026-11-27T15:58:02.4023423Z ✔ BR-05 #20: non-owner returning another borrower's PENDING request gets 403 and nothing changes (0.219129ms)
+test / test-and-docker	UNKNOWN STEP	2026-11-27T15:58:02.4025178Z ✔ BR-05 #20: non-owner returning another borrower's REJECTED request gets 403 and nothing changes (0.211955ms)
+test / test-and-docker	UNKNOWN STEP	2026-11-27T15:58:02.4026627Z ✔ AC-BR-05 #20: owner still gets 409 for a request that is not APPROVED (0.312973ms)
+test / test-and-docker	UNKNOWN STEP	2026-11-27T15:58:02.4027388Z ℹ tests 10
+test / test-and-docker	UNKNOWN STEP	2026-11-27T15:58:02.4028095Z ℹ pass 10
+test / test-and-docker	UNKNOWN STEP	2026-11-27T15:58:02.4028425Z ℹ fail 0
+test / test-and-docker	UNKNOWN STEP	2026-11-27T15:58:02.4028774Z ℹ cancelled 0
+test / test-and-docker	UNKNOWN STEP	2026-11-27T15:58:02.4029130Z ℹ skipped 0
+test / test-and-docker	UNKNOWN STEP	2026-11-27T15:58:02.8613445Z ✔ AC-AUTH-01: protected endpoint rejects unauthenticated request (79.706364ms)
+test / test-and-docker	UNKNOWN STEP	2026-11-27T15:58:02.8935133Z ✔ AC-AUTH-02: invalid password is rejected and valid users receive sessions (33.616133ms)
+test / test-and-docker	UNKNOWN STEP	2026-11-27T15:58:02.8982960Z ✔ AC-AUTH-03: borrower cannot perform custodian operation (4.92932ms)
+test / test-and-docker	UNKNOWN STEP	2026-11-27T15:58:02.9362690Z ✔ AC-BR-01/04/05: request, approval and return persist through the API and database (37.910529ms)
+test / test-and-docker	UNKNOWN STEP	2026-11-27T15:58:02.9490558Z ✔ AC-BR-03: approval rejects unavailable quantity without changing stock (12.847282ms)
+test / test-and-docker	UNKNOWN STEP	2026-11-27T15:58:02.9533399Z ✔ AC-AUTH-04: logout invalidates the stored session (4.39291ms)
+test / test-and-docker	UNKNOWN STEP	2026-11-27T15:58:02.9713688Z ℹ tests 6
+test / test-and-docker	UNKNOWN STEP	2026-11-27T15:58:02.9715669Z ℹ pass 6
+test / test-and-docker	UNKNOWN STEP	2026-11-27T15:58:02.9716066Z ℹ fail 0
+test / test-and-docker	UNKNOWN STEP	2026-11-27T15:58:02.9716428Z ℹ cancelled 0
+test / test-and-docker	UNKNOWN STEP	2026-11-27T15:58:02.9716815Z ℹ skipped 0

@@ -1,0 +1,240 @@
+{
+  "all_prs": [
+    {
+      "number": 22,
+      "title": "release: Lab 6 UAT fix for Issue #20 (return ownership check)",
+      "state": "closed",
+      "created_at": "2026-11-27T15:03:25Z",
+      "merged_at": "2026-11-27T15:57:25Z",
+      "html_url": "https://github.com/MiMikoChAn913/inventory-borrowing-system/pull/22",
+      "target": "main"
+    },
+    {
+      "number": 21,
+      "title": "fix(#20): return checks ownership before state (UAT-06 finding)",
+      "state": "closed",
+      "created_at": "2026-11-27T14:27:45Z",
+      "merged_at": "2026-11-27T15:03:20Z",
+      "html_url": "https://github.com/MiMikoChAn913/inventory-borrowing-system/pull/21",
+      "target": "staging"
+    },
+    {
+      "number": 19,
+      "title": "docs(lab5): complete public persistence captures and section 1 evidence report",
+      "state": "open",
+      "created_at": "2026-11-22T08:42:47Z",
+      "merged_at": null,
+      "html_url": "https://github.com/MiMikoChAn913/inventory-borrowing-system/pull/19",
+      "target": "staging"
+    },
+    {
+      "number": 18,
+      "title": "docs: Lab 6 Sprint 1 UAT handoff (Part A)",
+      "state": "open",
+      "created_at": "2026-11-21T05:33:19Z",
+      "merged_at": null,
+      "html_url": "https://github.com/MiMikoChAn913/inventory-borrowing-system/pull/18",
+      "target": "staging"
+    },
+    {
+      "number": 16,
+      "title": "Document verified Lab 5 deployment evidence",
+      "state": "closed",
+      "created_at": "2026-11-20T18:49:34Z",
+      "merged_at": "2026-11-21T13:24:30Z",
+      "html_url": "https://github.com/MiMikoChAn913/inventory-borrowing-system/pull/16",
+      "target": "staging"
+    },
+    {
+      "number": 15,
+      "title": "Release visible Lab 5 CI/CD badge",
+      "state": "closed",
+      "created_at": "2026-11-15T15:13:32Z",
+      "merged_at": "2026-11-20T18:36:47Z",
+      "html_url": "https://github.com/MiMikoChAn913/inventory-borrowing-system/pull/15",
+      "target": "main"
+    },
+    {
+      "number": 14,
+      "title": "Add visible Lab 5 release badge",
+      "state": "closed",
+      "created_at": "2026-11-14T17:10:33Z",
+      "merged_at": "2026-11-15T15:13:29Z",
+      "html_url": "https://github.com/MiMikoChAn913/inventory-borrowing-system/pull/14",
+      "target": "staging"
+    },
+    {
+      "number": 12,
+      "title": "[Evidence only] Demonstrate CI merge gate failure",
+      "state": "closed",
+      "created_at": "2026-11-14T17:02:02Z",
+      "merged_at": null,
+      "html_url": "https://github.com/MiMikoChAn913/inventory-borrowing-system/pull/12",
+      "target": "main"
+    },
+    {
+      "number": 11,
+      "title": "Release Cloud Run job deployment fix",
+      "state": "closed",
+      "created_at": "2026-11-14T15:47:11Z",
+      "merged_at": "2026-11-14T17:04:25Z",
+      "html_url": "https://github.com/MiMikoChAn913/inventory-borrowing-system/pull/11",
+      "target": "main"
+    },
+    {
+      "number": 10,
+      "title": "Fix Cloud Run job Cloud SQL flag",
+      "state": "closed",
+      "created_at": "2026-11-14T10:54:45Z",
+      "merged_at": "2026-11-14T15:47:07Z",
+      "html_url": "https://github.com/MiMikoChAn913/inventory-borrowing-system/pull/10",
+      "target": "staging"
+    },
+    {
+      "number": 8,
+      "title": "release: promote collaboration workflow to main",
+      "state": "closed",
+      "created_at": "2026-11-13T03:09:36Z",
+      "merged_at": "2026-11-13T03:25:15Z",
+      "html_url": "https://github.com/MiMikoChAn913/inventory-borrowing-system/pull/8",
+      "target": "main"
+    },
+    {
+      "number": 7,
+      "title": "docs: add team contribution workflow",
+      "state": "closed",
+      "created_at": "2026-11-13T02:27:56Z",
+      "merged_at": "2026-11-13T03:07:35Z",
+      "html_url": "https://github.com/MiMikoChAn913/inventory-borrowing-system/pull/7",
+      "target": "staging"
+    },
+    {
+      "number": 5,
+      "title": "build(deps-dev): bump supertest from 7.1.4 to 7.3.2",
+      "state": "open",
+      "created_at": "2026-11-13T02:19:46Z",
+      "merged_at": null,
+      "html_url": "https://github.com/MiMikoChAn913/inventory-borrowing-system/pull/5",
+      "target": "main"
+    },
+    {
+      "number": 4,
+      "title": "build(deps): bump zod from 4.1.12 to 4.6.7",
+      "state": "open",
+      "created_at": "2026-11-13T02:19:33Z",
+      "merged_at": null,
+      "html_url": "https://github.com/MiMikoChAn913/inventory-borrowing-system/pull/4",
+      "target": "main"
+    },
+    {
+      "number": 3,
+      "title": "build(deps): bump express from 5.1.0 to 5.3.0",
+      "state": "open",
+      "created_at": "2026-11-13T02:19:20Z",
+      "merged_at": null,
+      "html_url": "https://github.com/MiMikoChAn913/inventory-borrowing-system/pull/3",
+      "target": "main"
+    },
+    {
+      "number": 2,
+      "title": "build(deps): bump vite from 7.2.2 to 8.3.7",
+      "state": "open",
+      "created_at": "2026-11-13T02:19:08Z",
+      "merged_at": null,
+      "html_url": "https://github.com/MiMikoChAn913/inventory-borrowing-system/pull/2",
+      "target": "main"
+    },
+    {
+      "number": 1,
+      "title": "build(deps): bump react-dom from 19.2.0 to 19.3.1",
+      "state": "open",
+      "created_at": "2026-11-13T02:18:53Z",
+      "merged_at": null,
+      "html_url": "https://github.com/MiMikoChAn913/inventory-borrowing-system/pull/1",
+      "target": "main"
+    }
+  ],
+  "merged_in_window": [
+    {
+      "number": 22,
+      "title": "release: Lab 6 UAT fix for Issue #20 (return ownership check)",
+      "state": "closed",
+      "created_at": "2026-11-27T15:03:25Z",
+      "merged_at": "2026-11-27T15:57:25Z",
+      "html_url": "https://github.com/MiMikoChAn913/inventory-borrowing-system/pull/22",
+      "target": "main"
+    },
+    {
+      "number": 21,
+      "title": "fix(#20): return checks ownership before state (UAT-06 finding)",
+      "state": "closed",
+      "created_at": "2026-11-27T14:27:45Z",
+      "merged_at": "2026-11-27T15:03:20Z",
+      "html_url": "https://github.com/MiMikoChAn913/inventory-borrowing-system/pull/21",
+      "target": "staging"
+    },
+    {
+      "number": 16,
+      "title": "Document verified Lab 5 deployment evidence",
+      "state": "closed",
+      "created_at": "2026-11-20T18:49:34Z",
+      "merged_at": "2026-11-21T13:24:30Z",
+      "html_url": "https://github.com/MiMikoChAn913/inventory-borrowing-system/pull/16",
+      "target": "staging"
+    },
+    {
+      "number": 15,
+      "title": "Release visible Lab 5 CI/CD badge",
+      "state": "closed",
+      "created_at": "2026-11-15T15:13:32Z",
+      "merged_at": "2026-11-20T18:36:47Z",
+      "html_url": "https://github.com/MiMikoChAn913/inventory-borrowing-system/pull/15",
+      "target": "main"
+    },
+    {
+      "number": 14,
+      "title": "Add visible Lab 5 release badge",
+      "state": "closed",
+      "created_at": "2026-11-14T17:10:33Z",
+      "merged_at": "2026-11-15T15:13:29Z",
+      "html_url": "https://github.com/MiMikoChAn913/inventory-borrowing-system/pull/14",
+      "target": "staging"
+    },
+    {
+      "number": 11,
+      "title": "Release Cloud Run job deployment fix",
+      "state": "closed",
+      "created_at": "2026-11-14T15:47:11Z",
+      "merged_at": "2026-11-14T17:04:25Z",
+      "html_url": "https://github.com/MiMikoChAn913/inventory-borrowing-system/pull/11",
+      "target": "main"
+    },
+    {
+      "number": 10,
+      "title": "Fix Cloud Run job Cloud SQL flag",
+      "state": "closed",
+      "created_at": "2026-11-14T10:54:45Z",
+      "merged_at": "2026-11-14T15:47:07Z",
+      "html_url": "https://github.com/MiMikoChAn913/inventory-borrowing-system/pull/10",
+      "target": "staging"
+    },
+    {
+      "number": 8,
+      "title": "release: promote collaboration workflow to main",
+      "state": "closed",
+      "created_at": "2026-11-13T03:09:36Z",
+      "merged_at": "2026-11-13T03:25:15Z",
+      "html_url": "https://github.com/MiMikoChAn913/inventory-borrowing-system/pull/8",
+      "target": "main"
+    },
+    {
+      "number": 7,
+      "title": "docs: add team contribution workflow",
+      "state": "closed",
+      "created_at": "2026-11-13T02:27:56Z",
+      "merged_at": "2026-11-13T03:07:35Z",
+      "html_url": "https://github.com/MiMikoChAn913/inventory-borrowing-system/pull/7",
+      "target": "staging"
+    }
+  ]
+}
