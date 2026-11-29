@@ -1,0 +1,66 @@
+Source: https://github.com/MiMikoChAn913/inventory-borrowing-system/actions/runs/46268968707/job/141365306108
+Commit: dea32fd9d3fbfc620a38dbe8b6c6f538fa35a06a
+Command: pnpm test; pnpm build; docker build
+Selected original output; environment/credential sections omitted.
+
+2026-11-29T13:44:01.4140584Z ✔ AC-BR-01: positive quantity within available stock is accepted (1.014711ms)
+2026-11-29T13:44:01.4173145Z ✔ AC-BR-02: quantity must be a positive whole number (1.171524ms)
+2026-11-29T13:44:01.4194413Z ✔ AC-BR-03: request greater than available stock is rejected (0.298825ms)
+2026-11-29T13:44:01.4195205Z ✔ AC-BR-04: only pending requests can be reviewed (0.197544ms)
+2026-11-29T13:44:01.4195912Z ✔ AC-BR-05: only approved requests can be returned (0.304754ms)
+2026-11-29T13:44:01.4196688Z ✔ AC-AUTH-03: borrower cannot return another borrower's request (0.223883ms)
+2026-11-29T13:44:01.4256198Z ✔ BR-05 #20: non-owner returning another borrower's RETURNED request gets 403 and nothing changes (1.150312ms)
+2026-11-29T13:44:01.4270355Z ✔ BR-05 #20: non-owner returning another borrower's PENDING request gets 403 and nothing changes (0.178145ms)
+2026-11-29T13:44:01.4271782Z ✔ BR-05 #20: non-owner returning another borrower's REJECTED request gets 403 and nothing changes (0.138246ms)
+2026-11-29T13:44:01.4313330Z ✔ AC-BR-05 #20: owner still gets 409 for a request that is not APPROVED (0.181009ms)
+2026-11-29T13:44:01.4314506Z ✔ TEST-S2-U01 / AC-DUE-01,02: due date window is today..today+14 inclusive (1.94119ms)
+2026-11-29T13:44:01.4315557Z ✔ TEST-S2-U02 / AC-DUE-02: 'today' is the Bangkok calendar day, not the UTC day (1.391262ms)
+2026-11-29T13:44:01.4316548Z ✔ TEST-S2-U03 / AC-DUE-01: due moment is the end of the Bangkok day (0.242762ms)
+2026-11-29T13:44:01.4317674Z ✔ TEST-S2-U04 / AC-DUE-03: only APPROVED loans past their due moment are overdue (0.242141ms)
+2026-11-29T13:44:01.4318853Z ✔ TEST-S2-U05 / AC-RET-05: returnedLate compares the reported hand-over with the due moment (0.244804ms)
+2026-11-29T13:44:01.4669742Z ✔ TEST-S3-U01 / AC-RPT-01: on-loan units are APPROVED + RETURN_REQUESTED and counts are per status (1.747712ms)
+2026-11-29T13:44:01.4680976Z ✔ TEST-S3-U02 / AC-RPT-01: a stock/loan mismatch is reported as inconsistent, not hidden (0.210994ms)
+2026-11-29T13:44:01.4702540Z ✔ TEST-S3-U03 / AC-RPT-02: only APPROVED loans past due count as overdue (0.269151ms)
+2026-11-29T13:44:01.4707913Z ✔ TEST-S3-U04 / AC-RPT-01: totals equal the sum of item rows (0.251505ms)
+2026-11-29T13:44:01.4821333Z ✔ TEST-L7-U01 / AC-L7-01: stock 10, quantity 3 is accepted (upper boundary) (1.190953ms)
+2026-11-29T13:44:01.4822783Z ✔ TEST-L7-U01 / AC-L7-02: stock 10, quantity 4 is rejected with BAD_REQUEST and nothing is stored (0.459584ms)
+2026-11-29T13:44:01.4824003Z ✔ TEST-L7-U02 / AC-L7-03: stock 2, quantity 3 is still a CONFLICT and nothing is stored (0.180558ms)
+2026-11-29T13:44:01.4825188Z ✔ TEST-L7-U03 / AC-L7-04: approval availability check does not apply the creation cap (0.207709ms)
+2026-11-29T13:44:01.4829775Z ✔ TEST-S2-U06 / AC-DUE-05: approval is refused once the due date has passed (1.780031ms)
+2026-11-29T13:44:01.4830753Z ✔ TEST-S2-U07 / AC-RET-01: owner's return report does not restore stock (0.645101ms)
+2026-11-29T13:44:01.4831986Z ✔ TEST-S2-U08 / AC-RET-02,03: custodian confirmation restores stock exactly once (0.415359ms)
+2026-11-29T13:44:01.4833023Z ✔ TEST-S2-U09 / AC-RET-03: confirming a APPROVED request is a conflict and stock is unchanged (0.296992ms)
+2026-11-29T13:44:01.4834540Z ✔ TEST-S2-U09 / AC-RET-03: confirming a PENDING request is a conflict and stock is unchanged (0.148801ms)
+2026-11-29T13:44:01.4835817Z ✔ TEST-S2-U09 / AC-RET-03: confirming a REJECTED request is a conflict and stock is unchanged (0.163934ms)
+2026-11-29T13:44:01.4897571Z ℹ tests 29
+2026-11-29T13:44:01.4898139Z ℹ pass 29
+2026-11-29T13:44:01.4898388Z ℹ fail 0
+2026-11-29T13:44:01.4898648Z ℹ cancelled 0
+2026-11-29T13:44:01.4899216Z ℹ skipped 0
+2026-11-29T13:44:01.8496550Z ✔ AC-AUTH-01: protected endpoint rejects unauthenticated request (63.566361ms)
+2026-11-29T13:44:01.8749739Z ✔ AC-AUTH-02: invalid password is rejected and valid users receive sessions (25.91018ms)
+2026-11-29T13:44:01.8784748Z ✔ AC-AUTH-03: borrower cannot perform custodian operation (3.659259ms)
+2026-11-29T13:44:01.9145610Z ✔ AC-BR-01/04, AC-RET-01/02 (S2 rev of AC-BR-05): request, approval, return and confirmation persist through the API and database (35.99068ms)
+2026-11-29T13:44:01.9244822Z ✔ AC-BR-03: approval rejects unavailable quantity without changing stock (10.179857ms)
+2026-11-29T13:44:01.9384285Z ✔ TEST-L7-I01 / AC-L7-01..03: new request accepts 3, rejects 4 with 400, keeps 409 for low stock (13.678216ms)
+2026-11-29T13:44:01.9705196Z ✔ TEST-L7-I02 / AC-L7-04: a stored pre-v1.1 request for 4 units can still be approved and returned (31.998165ms)
+2026-11-29T13:44:01.9749974Z ✔ TEST-L7-I03 / AC-L7-05: guards still run first for quantity 4 (custodian 403, no session 401) (4.33165ms)
+2026-11-29T13:44:01.9785860Z ✔ TEST-L7-I04 / AC-L7-05: custodian can still add inventory of 10 units through the API (cap is not on inventory) (3.598808ms)
+2026-11-29T13:44:01.9830350Z ✔ AC-AUTH-04: logout invalidates the stored session (4.509124ms)
+2026-11-29T13:44:02.2797136Z ✔ TEST-S2-I01 / AC-DUE-01,02: due date boundaries on request creation persist or reject (110.044556ms)
+2026-11-29T13:44:02.2981768Z ✔ TEST-S2-I02 / AC-DUE-03,04: overdue list is custodian-only and contains only late APPROVED loans (18.494568ms)
+2026-11-29T13:44:02.3058525Z ✔ TEST-S2-I03 / AC-DUE-05: a PENDING request past its due date cannot be approved (7.010299ms)
+2026-11-29T13:44:02.3398415Z ✔ TEST-S2-I04 / AC-RET-01..04: two-step return restores stock once, with role and ownership checks (34.362355ms)
+2026-11-29T13:44:02.3531343Z ✔ TEST-S2-I05 / AC-RET-05: a loan reported after its due date is marked returnedLate (13.468565ms)
+2026-11-29T13:44:02.6361179Z ✔ TEST-S3-I01 / AC-SRCH-01,02: search is case-insensitive over name and description, active items only (101.931936ms)
+2026-11-29T13:44:02.6405015Z ✔ TEST-S3-I02 / AC-SRCH-03: overlong query is 400 and anonymous search is 401 (5.066704ms)
+2026-11-29T13:44:02.6497017Z ✔ TEST-S3-I03 / AC-RPT-01,02: utilization report reflects loans, statuses and overdue from the database (8.457564ms)
+2026-11-29T13:44:02.6528073Z ✔ TEST-S3-I04 / AC-RPT-03: report is custodian-only (3.724727ms)
+2026-11-29T13:44:02.6651409Z ℹ tests 19
+2026-11-29T13:44:02.6652187Z ℹ pass 19
+2026-11-29T13:44:02.6652356Z ℹ fail 0
+2026-11-29T13:44:02.6652535Z ℹ cancelled 0
+2026-11-29T13:44:02.6652729Z ℹ skipped 0
+2026-11-29T13:44:04.3586529Z [32m✓ built in 722ms[39m
+2026-11-29T13:44:24.1466455Z #19 2.162 ✓ built in 873ms
+2026-11-29T13:44:38.6315269Z #25 naming to docker.io/library/inventory-borrowing:dea32fd9d3fbfc620a38dbe8b6c6f538fa35a06a done

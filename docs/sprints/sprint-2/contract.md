@@ -9,7 +9,7 @@
 | Actors | Borrower, Custodian |
 | Version | 1.0 - 2026-11-29, committed before any Sprint 2 code. Later revisions are appended to the change log; earlier text is not rewritten. |
 | Sprint 1 baseline | Contract v1.1 (`docs/sprints/sprint-1/inventory-borrowing.md`), accepted Sprint 1 release `7a737a4` |
-| Approved baseline revision | F-08 deliberately replaces Sprint 1 FR-06 / AC-BR-05 ("Borrower returns and stock is restored") with a two-step return. This was planned in the three-sprint plan (`docs/sprints/plan.md`, Sprint 2) and in the SRS assumption "Custodian return confirmation is planned for Sprint 2". |
+| Planned baseline revision; acceptance pending | F-08 replaces Sprint 1 FR-06 / AC-BR-05 with a two-step return, as planned in `docs/sprints/plan.md` and the SRS. PR #30 review and main release are still pending at this snapshot. |
 
 ## 1 Requirements introduced or revised
 
@@ -105,7 +105,8 @@ Error body format is unchanged: `{ error: { code, message } }`.
 | `dueDate` = today + 15 | 400 `BAD_REQUEST`, nothing stored. |
 | `dueDate` missing, `"29/11/2026"`, `"2026-13-01"`, `"2026-02-30"` | 400, nothing stored. |
 | Time zone: now = 2026-11-29T17:30Z (00:30 on 30 Nov in Bangkok) | Today is `2026-11-30`; `2026-11-29` is rejected as past. |
-| `dueAt` = 23:59:59.999 +07:00 on the due date; now = 1 ms later | Overdue. Exactly at `dueAt` | not overdue. |
+| `dueAt` = 23:59:59.999 +07:00 on the due date; now = 1 ms later | An `APPROVED` loan is overdue. |
+| Now is exactly `dueAt` | Not overdue: the comparison is strictly `dueAt < now`. |
 | Approve with passed due date | 409, stock and status unchanged. |
 | Borrower calls `confirm-return` | 403, nothing changes. |
 | Confirm a request that is `APPROVED`, `PENDING`, `REJECTED` or `RETURNED` | 409, stock unchanged (no double restore). |
@@ -129,7 +130,7 @@ Error body format is unchanged: `{ error: { code, message } }`.
 | AC-RET-04 | F-08 | A Borrower calling `confirm-return` gets 403; a non-owner Borrower `return` still gets 403 in every state (Issue #20). |
 | AC-RET-05 | F-08 x F-07 | A request reported after its due date is `returnedLate: true` once confirmed; one reported on time is `false`. |
 | AC-RET-06 | F-08 | The Custodian sees "รอยืนยันการคืน" and a "ยืนยันรับคืน" button; after confirming, the item's available quantity in the catalogue increases. |
-| AC-S2-REG | Both | Sprint 1 AC-AUTH-01..04, AC-INV-01..02, AC-BR-01..04, AC-BR-06 and AC-PERSIST-01 still pass. AC-BR-05 is superseded by AC-RET-01..04 (approved revision). |
+| AC-S2-REG | Both | Sprint 1 AC-AUTH-01..04, AC-INV-01..02, AC-BR-01..04, AC-BR-06 and AC-PERSIST-01 still pass. In this feature contract AC-BR-05 is superseded by AC-RET-01..04; release acceptance is pending. |
 
 ## 6 Software Test Specification
 
@@ -148,4 +149,4 @@ See `docs/sprints/sprint-2/sts.md` (same version).
 
 | Version | Date | Change | Reviewed |
 |---|---|---|---|
-| 1.0 | 2026-11-29 | Initial Sprint 2 contract for F-07 and F-08, before code | Teammate review on the Sprint 2 PR |
+| 1.0 | 2026-11-29 | Initial Sprint 2 contract for F-07 and F-08, before code | PENDING - PR #30 is open at the preparation snapshot |

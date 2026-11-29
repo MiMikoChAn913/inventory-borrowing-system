@@ -24,7 +24,7 @@ Version 1.0 (2026-11-29), committed with the contract before implementation. Clo
 | TEST-S2-CI | AC-BUILD-01 | Build/system | Clean runner + PostgreSQL | `test-and-docker` incl. new migration | Pass. |
 | TEST-S2-SMOKE | AC-OPS-01 | Live smoke | Deployed revision | `deploy/smoke_test.py` + overdue endpoint 401 without session | Pass. |
 
-## Revision of Sprint 1 tests (approved baseline change)
+## Revision of Sprint 1 tests (planned baseline change; main acceptance pending)
 
 | Sprint 1 test | Revision | Reason |
 |---|---|---|

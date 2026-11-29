@@ -90,6 +90,6 @@ Same product Definition of Done as Sprints 1-2 (contract before code, RED/GREEN 
 
 | Version | Date | Change | Reviewed |
 |---|---|---|---|
-| 1.0 | 2026-11-29 | Initial Sprint 3 contract; F-09 search + report selected as the Deliverable 2 Sprint 3 progress slice | Teammate review on the Sprint 3 PR |
+| 1.0 | 2026-11-29 | Initial Sprint 3 contract; F-09 search + report selected as the Deliverable 2 Sprint 3 progress slice | PENDING - PR #32 is open at the preparation snapshot |
 
 Note: Issue #28/#29 text numbered the rules BR-11/BR-12 before Sprint 2 used those IDs; this contract renumbers them BR-13/BR-14.

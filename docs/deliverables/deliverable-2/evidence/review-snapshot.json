@@ -1,0 +1,63 @@
+{
+  "status": "PREPARATION_NOT_READY",
+  "snapshot_ict": "2026-11-29T20:46:19.774970+07:00",
+  "repository": "MiMikoChAn913/inventory-borrowing-system",
+  "document_source_head": "dea32fd9d3fbfc620a38dbe8b6c6f538fa35a06a",
+  "main_observed": "3466cce5de4b1b8156338eae4ff82aa480b37748",
+  "sprint2": {
+    "pr": 30,
+    "head": "56228dbbf6d25bc9293e0752dd8648bcd76a6113",
+    "status": "OPEN_NOT_RELEASED",
+    "ci_run": 46266987968,
+    "unit": {
+      "tests": 25,
+      "pass": 25,
+      "fail": 0,
+      "skipped": 0
+    },
+    "integration": {
+      "tests": 15,
+      "pass": 15,
+      "fail": 0,
+      "skipped": 0
+    }
+  },
+  "sprint3": {
+    "pr": 32,
+    "head": "dea32fd9d3fbfc620a38dbe8b6c6f538fa35a06a",
+    "status": "OPEN_NOT_RELEASED",
+    "ci_run": 46268968707,
+    "ci_event": "workflow_dispatch - CI only, no deploy",
+    "ci_job": 141365306108,
+    "unit": {
+      "tests": 29,
+      "pass": 29,
+      "fail": 0,
+      "skipped": 0
+    },
+    "integration": {
+      "tests": 19,
+      "pass": 19,
+      "fail": 0,
+      "skipped": 0
+    },
+    "production_build": "PASS",
+    "docker_build": "PASS",
+    "deployment_script_check": "PASS"
+  },
+  "outstanding": [
+    "Substantive PR #30/#32 review and reviewed integration",
+    "Identifiable Sprint 2 release on main",
+    "Integrated candidate main release and CI",
+    "GCP deploy/version/image/revision binding",
+    "Deployed UI/manual checks and screenshots",
+    "Same-record persistence after an actual restart/redeploy",
+    "Final immutable submission tag/SHA and reconciled PDF"
+  ],
+  "source_notes": [
+    "Local API transcript is teammate-recorded at e3b2cbc plus then-uncommitted demo script",
+    "Historical RED/GREEN logs retain original source versions",
+    "No teammate PR30/32 review, deployed candidate, or final acceptance claimed",
+    "Original pre-change source report is retained in Git history at dea32fd"
+  ]
+}
