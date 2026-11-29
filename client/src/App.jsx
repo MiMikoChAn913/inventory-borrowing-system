@@ -155,6 +155,9 @@ function RequestRow({ request, role, onApprove, onReject, onReturn, onConfirmRet
   );
 }
 
+// BR-08 (contract v1.1): the API enforces the cap; the dialog only guides the user.
+const MAX_NEW_REQUEST_QUANTITY = 3;
+
 function BorrowDialog({ item, onClose, onSubmit, busy }) {
   const [quantity, setQuantity] = useState(1);
   const [purpose, setPurpose] = useState("");
@@ -173,10 +176,11 @@ function BorrowDialog({ item, onClose, onSubmit, busy }) {
         <p className="eyebrow">คำขอยืมใหม่</p>
         <h2 id="borrow-title">{item.name}</h2>
         <p className="muted">มีให้ยืม {item.availableQuantity} จากทั้งหมด {item.totalQuantity} ชิ้น</p>
+        <p className="muted">ขอยืมได้ครั้งละไม่เกิน {MAX_NEW_REQUEST_QUANTITY} ชิ้น</p>
         <form onSubmit={submit} className="form-stack">
           <label>
             จำนวน
-            <input type="number" min="1" max={item.availableQuantity} value={quantity} onChange={(event) => setQuantity(event.target.value)} required />
+            <input type="number" min="1" max={Math.min(MAX_NEW_REQUEST_QUANTITY, item.availableQuantity)} value={quantity} onChange={(event) => setQuantity(event.target.value)} required />
           </label>
           <label>
             กำหนดคืน

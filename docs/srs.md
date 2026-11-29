@@ -8,7 +8,7 @@ The equipment custodian currently cannot see all borrowing activity and stock av
 
 | Actor | Responsibilities |
 |---|---|
-| Borrower | Sign in, view inventory, request an available quantity, view only their own requests, and return their own approved items. |
+| Borrower | Sign in, view inventory, request an available quantity (1-3 units per new request, v1.1), view only their own requests, and return their own approved items. |
 | Custodian | Sign in, add inventory, view all requests, and approve or reject pending requests. |
 
 ## Product scope
@@ -23,7 +23,7 @@ Explicit exclusions for Sprint 1 are self-registration, password recovery, item 
 |---|---|
 | FR-01 | A seeded user can log in, retrieve their current identity and log out. |
 | FR-02 | An authenticated user can list active items and see total and available quantities. |
-| FR-03 | A Borrower can submit a request for a positive available quantity with a purpose. |
+| FR-03 | *(v1.1, CR-L7-01 / Issue #23)* A Borrower can submit a new request for 1, 2 or 3 units, not exceeding the currently available quantity, with a purpose. Submission does not allocate stock. *(v1.0: "a request for a positive available quantity with a purpose".)* |
 | FR-04 | A Borrower can see their own requests and their current states. |
 | FR-05 | A Custodian can view all requests and approve or reject a pending request. |
 | FR-06 | A Borrower can return their own approved request, restoring available stock. |
@@ -40,6 +40,7 @@ Explicit exclusions for Sprint 1 are self-registration, password recovery, item 
 | BR-05 | A Borrower can view and return only their own requests. |
 | BR-06 | Only an `APPROVED` request can be returned, and each request can be returned once. |
 | BR-07 | Rejection requires a recorded reason. |
+| BR-08 | *(new in v1.1, CR-L7-01)* A newly created borrow request may contain at most 3 units. A larger quantity is rejected with HTTP 400 and creates no request and no stock change. The cap applies only at creation: requests created before v1.1 keep their stored quantity and can still be approved (if stock allows) and returned. It is a per-request cap, not a per-user total, and does not apply to inventory quantities (BR-01). |
 
 ## Non-functional requirements
 
@@ -51,6 +52,13 @@ Explicit exclusions for Sprint 1 are self-registration, password recovery, item 
 | NFR-04 Availability | `/api/health` and database-aware `/api/ready` return 200 when healthy. | CI/live smoke test. |
 | NFR-05 Usability | Core screens work from 320 px to desktop width with labelled controls and visible states. | Responsive browser inspection. |
 | NFR-06 Delivery safety | Every relevant PR runs automated tests and a production Docker build before merge. | Required GitHub Actions check. |
+
+## Change history
+
+| Version | Date | Change | Source |
+|---|---|---|---|
+| 1.0 | 2026-11-10 | Sprint 1 baseline | Sprint 1 release |
+| 1.1 | 2026-11-29 | FR-03 revised; BR-08 added (3-unit cap on new requests) | CR-L7-01, Issue #23 |
 
 ## Assumptions and decisions
 

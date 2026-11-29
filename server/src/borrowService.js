@@ -6,6 +6,7 @@ import {
   assertPending,
   assertPositiveQuantity,
   assertReturnRequested,
+  assertWithinRequestCap,
 } from "./domain/borrowRules.js";
 import { assertDueDateWindow, dueDateToDueAt, isOverdue, isReturnedLate } from "./domain/dueDates.js";
 import { badRequest, notFound } from "./errors.js";
@@ -47,6 +48,7 @@ export const createBorrowService = (db, { now = () => new Date() } = {}) => {
 
     async create(user, input) {
       assertPositiveQuantity(input.quantity);
+      assertWithinRequestCap(input.quantity); // BR-08 (Lab 7 CR-L7-01), before the due-date rule
       assertDueDateWindow(input.dueDate, now());
       const item = await db.item.findUnique({ where: { id: input.itemId } });
       if (!item || !item.active) throw notFound("Active item not found.");
