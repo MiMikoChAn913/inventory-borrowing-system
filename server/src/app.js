@@ -28,6 +28,8 @@ const requestSchema = z.object({
   itemId: z.uuid(),
   quantity: z.number().int().min(1).max(1000),
   purpose: z.string().trim().min(3).max(500),
+  // Sprint 2 F-07 (BR-09): format here; the today..today+14 window is a domain rule in the service.
+  dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Due date must use YYYY-MM-DD."),
 });
 const rejectionSchema = z.object({ reason: z.string().trim().min(3).max(500) });
 
@@ -40,10 +42,10 @@ const parse = (schema, body) => {
   return result.data;
 };
 
-export const createApp = (db) => {
+export const createApp = (db, { now } = {}) => {
   const app = express();
   const auth = createAuth(db);
-  const borrowService = createBorrowService(db);
+  const borrowService = createBorrowService(db, now ? { now } : undefined);
 
   app.disable("x-powered-by");
   app.use(helmet());
@@ -95,6 +97,15 @@ export const createApp = (db) => {
     const requests = await borrowService.listForUser(req.user);
     res.json({ requests });
   });
+  app.get(
+    "/api/borrow-requests/overdue",
+    authenticated,
+    requireRole("CUSTODIAN"),
+    async (_req, res) => {
+      const requests = await borrowService.listOverdue();
+      res.json({ requests });
+    },
+  );
   app.post(
     "/api/borrow-requests",
     authenticated,
@@ -129,6 +140,16 @@ export const createApp = (db) => {
     requireRole("BORROWER"),
     async (req, res) => {
       const request = await borrowService.returnItem(req.user, req.params.id);
+      res.json({ request });
+    },
+  );
+
+  app.post(
+    "/api/borrow-requests/:id/confirm-return",
+    authenticated,
+    requireRole("CUSTODIAN"),
+    async (req, res) => {
+      const request = await borrowService.confirmReturn(req.user, req.params.id);
       res.json({ request });
     },
   );

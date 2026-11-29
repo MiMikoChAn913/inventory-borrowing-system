@@ -77,7 +77,7 @@ textarea { resize: vertical; }
 .welcome { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 30px; }
 .welcome h1 { margin: 2px 0 8px; font-size: clamp(34px, 5vw, 54px); letter-spacing: -.055em; }
 .welcome p:not(.eyebrow) { margin: 0; color: var(--muted); }
-.stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 30px; }
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin-bottom: 30px; }
 .stat-grid article { position: relative; overflow: hidden; display: grid; min-height: 154px; padding: 24px; border: 1px solid var(--line); border-radius: 17px; background: white; box-shadow: 0 8px 30px rgba(35,60,50,.04); }
 .stat-grid article:first-child { background: #123f35; color: white; border-color: #123f35; }
 .stat-grid article:first-child::after { content: ""; position: absolute; width: 120px; height: 120px; right: -40px; bottom: -50px; border: 24px solid rgba(255,255,255,.07); border-radius: 50%; }
@@ -113,6 +113,18 @@ textarea { resize: vertical; }
 .status--approved { background: var(--mint); color: #0a654d; }
 .status--rejected { background: #fff0ed; color: #9b3d34; }
 .status--returned { background: #e9edf2; color: #536271; }
+/* Sprint 2: F-07 overdue / F-08 return confirmation */
+.status--return_requested { background: #e8f0ff; color: #2c4f8f; }
+.status--overdue, .status--late { background: #fde4e1; color: #a1261b; }
+.due--overdue { color: var(--danger); font-weight: 800; }
+.stat-grid article.stat--alert { border-color: #f2b8b0; }
+.stat-grid article.stat--alert strong { color: #a1261b; }
+.request-row__title { flex-wrap: wrap; }
+.overdue-panel { border-left: 4px solid #e0685a; }
+.data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.data-table th, .data-table td { padding: 10px 8px; border-bottom: 1px solid var(--line); text-align: left; }
+.data-table th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
+.table-scroll { overflow-x: auto; }
 .rejection { color: var(--danger) !important; }
 .empty-state { padding: 54px; border: 1px dashed #cdd5d0; border-radius: 14px; text-align: center; color: var(--muted); }
 .empty-state span { font-size: 32px; }
