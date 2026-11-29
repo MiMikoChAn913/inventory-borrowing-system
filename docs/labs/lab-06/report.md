@@ -1,7 +1,4 @@
-# Lab 6 - Independent UAT and Defect Management (PDF source)
-
-Every `<…>` placeholder must be replaced with real, verified evidence or left visibly as
-**Pending** / **BLOCKED** / **Not Accepted**. Do not invent results, reviews or sign-offs.
+# CPE334 Lab 6 - Independent UAT and Defect Management
 
 ## Cover
 
@@ -32,7 +29,7 @@ Every `<…>` placeholder must be replaced with real, verified evidence or left 
 | Stage | Commit | Revision | Notes |
 |---|---|---|---|
 | Sprint 1 baseline handed to UAT Team | `d54664d` | `inventory-borrowing-00006-t9c` (image `c4a9f67`) | Lab 5 release |
-| Docs-only releases after handoff (if any) | `<SHA>` | `<REV>` | Same application code; partner informed `<DATE>` |
+| Docs-only releases to `main` after handoff | None | n/a | No release reached `main` between `d54664d` and `7a737a4`; documentation stayed on branch `docs/17-lab6-uat-handoff` |
 | Defective commit(s) | `d54664d` (baseline; `returnItem` checks state before ownership) | `inventory-borrowing-00006-t9c` | Issue #20 |
 | RED test commit | `f8bab51` on `fix/20-return-ownership-before-state` (from `staging` `be359e3`) | not deployed | 3 of 10 unit tests fail (409 ≠ 403) |
 | Fix (GREEN) commit / PR into staging | `f854ea5` / PR #21 | not deployed | 10/10 unit pass locally; CI run 46016149386 pass (unit 10/10, integration 6/6) |
@@ -42,8 +39,7 @@ Every `<…>` placeholder must be replaced with real, verified evidence or left 
 
 ## Part A - UAT preparation and handoff (Product Team)
 
-Embed [uat-handoff.md](uat-handoff.md) in full: release, scope, account labels, setup/cleanup, UI
-label table, cases UAT-01..UAT-06.
+The complete handoff (release, scope, account labels, setup/cleanup, UI label table and cases UAT-01..UAT-06) is in **Appendix 1**. Screenshots A-01 and A-02 are in **Appendix 2**.
 
 - A-01 Handoff sent to ยอดนักบิด in the LINE chat at 16:20 (read 16:20): URL, link to [uat-handoff.md](uat-handoff.md) on branch `docs/17-lab6-uat-handoff`, note that logins follow privately, and a request for their site, plan and ORG-A / PART-1 accounts. Screenshot: `evidence/A-01-handoff-and-credentials-REDACTED.jpg` (passwords blacked out).
 - A-02 Credentials for ACC-B1, ACC-C1 and ACC-B2 sent privately in the LINE chat at 16:20 (read 16:20), before the partner's 2026-11-26 run. Screenshot with the passwords blacked out: `evidence/A-02-credentials-and-partner-handoff-REDACTED.jpg` (the same image also shows ยอดนักบิด's handoff to us at 17:19 and their first-run summary at 19:50).
@@ -87,14 +83,16 @@ Data left on the partner deployment, all synthetic and tagged `T2-20261127T1508`
 
 | Issue | Partner repo link | Case / req | Severity + user-impact reason | Defect or enhancement | Partner response / outcome |
 |---|---|---|---|---|---|
-None. No failures were observed in UAT-01..06 on `sdb3eb069-00002-mct`, so no issues were raised on the partner repository. Two steps were N/A under their own plan (UAT-02 step 4, UAT-04 step 5), which is not a defect.
+| None | n/a | UAT-01..06 | n/a | n/a | No reports needed |
+
+No failures were observed in UAT-01..06 on `sdb3eb069-00002-mct` (or in the UAT-05 retest on `sdb3eb069-00003-8mx`), so no issues were raised on the partner repository. Two steps were N/A under their own plan (UAT-02 step 4, UAT-04 step 5), which is not a defect.
 
 ### C.2 Received findings on our app
 
 Partner's first-run summary (received in chat from ยอดนักบิด, revision `inventory-borrowing-00006-t9c`).
 Their own PDF holds their detailed evidence. C-01: chat screenshot `evidence/C-01-D-01-partner-report-and-our-reply-chat.jpg` (their report, 2026-11-29 09:28, and our reply with Part B results); full text in
 [evidence/C-01-partner-defect-report.md](evidence/C-01-partner-defect-report.md) (tested 2026-11-26 18:27-18:59 ICT
-on `00006-t9c`). For the PDF, add a screenshot of the chat message next to it.
+on `00006-t9c`). Screenshot and full text: Appendix 2 and Appendix 4.
 
 | Case | Partner result |
 |---|---|
@@ -107,10 +105,6 @@ on `00006-t9c`). For the PDF, add a screenshot of the chat message next to it.
 | #20 (UAT-06 step 3 observation, reported via chat by ยอดนักบิด) | Pimchaya Suprateravarnit / Suphattra Kongsiriphat (ยอดนักบิด) | UAT-06 / BR-05, AC-BR-05 | **Accepted defect** | BR-05: a Borrower may view and return only their own requests. Reproduced by reading `borrowService.returnItem`: `assertApproved` ran before `assertBorrowerOwnsRequest`, so a non-owner got 409 for another borrower's RETURNED/PENDING/REJECTED request. That reveals the request state. No data changed. RED test reproduces it (D-1). | Minor: no change to data or stock, needs an unguessable UUID, leaks only APPROVED vs not | Ploychanok Imsuwan | Fixed in PR #21 (reviewed, CI pass), released to `main` as `7a737a4`, deployed `inventory-borrowing-00007-kxx`. Partner retest PASS 2026-11-29 (D-02). **Closed** |
 | UAT-04 step 4 (not a finding) | ยอดนักบิด | UAT-04 / AC-PERSIST-01 | Not a defect: step waits for our redeploy | Steps 1-3 passed. Step 4 needs the Product Team to redeploy. The Issue #20 release will be that redeploy. | n/a | Natsumi Takagi | Re-run on `00007-kxx` 2026-11-29: PASS (RETEST-3, D-02) |
 
-Rules: Critical/Major block acceptance and must be fixed and re-tested. Minor must be fixed or
-explicitly accepted by the UAT Team as a known limitation. Reproduce before dismissing; never relabel
-a failing requirement as an enhancement. Link duplicates to the original Issue.
-
 ### C.3 Documented minor limitations accepted by the UAT Team
 
 | Limitation | Issue | Accepted by (name) | Date |
@@ -119,9 +113,7 @@ a failing requirement as an enhancement. Link duplicates to the original Issue.
 
 ## Part D - Resolution and independent retest
 
-Repeat this block for each accepted defect. If no legitimate defect was found, record the TA's
-controlled-exercise request (date, channel) and run the same chain on an isolated branch,
-clearly separated from the accepted release.
+One accepted defect (Issue #20, Minor) was received; it was fixed and independently retested. No controlled exercise was needed.
 
 ### D-1 Issue #20: return of another borrower's non-approved request answers 409 instead of 403
 
@@ -167,7 +159,7 @@ clearly separated from the accepted release.
    - RETEST-2 (UAT-04 step 2): ACC-B1 returns an already returned request again → **409 CONFLICT**
    - RETEST-3 (UAT-04 step 4): earlier `UAT-sec131-*` data still present after the redeploy to `00007-kxx`
    - RETEST-4 (UAT-01 regression): request `de351c26-e5b3-4294-9c53-a13a097978fb`, Arduino kit ×1: borrow 201 PENDING → approve 200 APPROVED (stock 8→7) → return 200 RETURNED (stock 7→8)
-   Issue #20 can be closed with a link to this retest.
+   The retest is recorded as a comment on Issue #20, which is closed (screenshot D-03, Appendix 2).
 
 ### D.final Independent Sprint 1 acceptance record (written by the partner UAT Team)
 
@@ -212,5 +204,6 @@ triage, review and acceptance decisions.
 
 - The deployment uses one shared database; concurrent testers can change stock, so cases check
   relative changes rather than absolute values.
-- UAT-04 step 4 (restart/redeploy persistence) requires coordination with the Product Team.
-- `<…>`
+- Part B (B-01..B-06) exercised the partner's deployed API with a script, so it verifies server behaviour rather than screen layout; the UAT-05 persistence retest (B-07) was done in the browser UI.
+- UAT-02 step 4 and UAT-04 step 5 of the partner's plan were N/A because PART-2 and ORG-B accounts were not provisioned, as their plan allows.
+- Synthetic UAT data remains on both deployments, because Sprint 1 has no deletion feature.
