@@ -1,0 +1,28 @@
+# GREEN run, 2026-11-29T21:18:53+08:00, commit 26a3404 (full suite)
+$ node --test --test-concurrency=1 tests/integration/*.test.js
+[dotenv@17.2.3] injecting env (0) from ..\.env -- tip: ⚙️  load multiple .env files with { path: ['.env.local', '.env'] }
+✔ AC-AUTH-01: protected endpoint rejects unauthenticated request (267.3826ms)
+✔ AC-AUTH-02: invalid password is rejected and valid users receive sessions (185.2791ms)
+✔ AC-AUTH-03: borrower cannot perform custodian operation (29.3859ms)
+✔ AC-BR-01/04, AC-RET-01/02 (S2 rev of AC-BR-05): request, approval, return and confirmation persist through the API and database (318.3519ms)
+✔ AC-BR-03: approval rejects unavailable quantity without changing stock (88.7138ms)
+✔ AC-AUTH-04: logout invalidates the stored session (31.7748ms)
+[dotenv@17.2.3] injecting env (0) from ..\.env -- tip: 🔄 add secrets lifecycle management: https://dotenvx.com/ops
+✔ TEST-S2-I01 / AC-DUE-01,02: due date boundaries on request creation persist or reject (712.7647ms)
+✔ TEST-S2-I02 / AC-DUE-03,04: overdue list is custodian-only and contains only late APPROVED loans (162.9369ms)
+✔ TEST-S2-I03 / AC-DUE-05: a PENDING request past its due date cannot be approved (56.1292ms)
+✔ TEST-S2-I04 / AC-RET-01..04: two-step return restores stock once, with role and ownership checks (330.2018ms)
+✔ TEST-S2-I05 / AC-RET-05: a loan reported after its due date is marked returnedLate (124.9687ms)
+[dotenv@17.2.3] injecting env (0) from ..\.env -- tip: 🔑 add access controls to secrets: https://dotenvx.com/ops
+✔ TEST-S3-I01 / AC-SRCH-01,02: search is case-insensitive over name and description, active items only (470.7552ms)
+✔ TEST-S3-I02 / AC-SRCH-03: overlong query is 400 and anonymous search is 401 (38.1486ms)
+✔ TEST-S3-I03 / AC-RPT-01,02: utilization report reflects loans, statuses and overdue from the database (62.562ms)
+✔ TEST-S3-I04 / AC-RPT-03: report is custodian-only (31.6869ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9979.1877

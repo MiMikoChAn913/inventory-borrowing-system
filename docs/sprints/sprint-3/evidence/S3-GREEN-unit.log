@@ -1,0 +1,35 @@
+# GREEN run, 2026-11-29T21:18:51+08:00, commit 26a3404 (full suite: Sprint 1 + 2 + 3)
+$ node --test tests/unit/*.test.js
+✔ AC-BR-01: positive quantity within available stock is accepted (3.0293ms)
+✔ AC-BR-02: quantity must be a positive whole number (1.5461ms)
+✔ AC-BR-03: request greater than available stock is rejected (3.602ms)
+✔ AC-BR-04: only pending requests can be reviewed (0.7229ms)
+✔ AC-BR-05: only approved requests can be returned (0.6205ms)
+✔ AC-AUTH-03: borrower cannot return another borrower's request (0.5959ms)
+✔ BR-05 #20: non-owner returning another borrower's RETURNED request gets 403 and nothing changes (6.5814ms)
+✔ BR-05 #20: non-owner returning another borrower's PENDING request gets 403 and nothing changes (0.7115ms)
+✔ BR-05 #20: non-owner returning another borrower's REJECTED request gets 403 and nothing changes (0.4999ms)
+✔ AC-BR-05 #20: owner still gets 409 for a request that is not APPROVED (0.7943ms)
+✔ TEST-S2-U01 / AC-DUE-01,02: due date window is today..today+14 inclusive (10.8171ms)
+✔ TEST-S2-U02 / AC-DUE-02: 'today' is the Bangkok calendar day, not the UTC day (1.1669ms)
+✔ TEST-S2-U03 / AC-DUE-01: due moment is the end of the Bangkok day (2.3675ms)
+✔ TEST-S2-U04 / AC-DUE-03: only APPROVED loans past their due moment are overdue (0.6992ms)
+✔ TEST-S2-U05 / AC-RET-05: returnedLate compares the reported hand-over with the due moment (0.5476ms)
+✔ TEST-S3-U01 / AC-RPT-01: on-loan units are APPROVED + RETURN_REQUESTED and counts are per status (4.9224ms)
+✔ TEST-S3-U02 / AC-RPT-01: a stock/loan mismatch is reported as inconsistent, not hidden (2.4007ms)
+✔ TEST-S3-U03 / AC-RPT-02: only APPROVED loans past due count as overdue (0.5769ms)
+✔ TEST-S3-U04 / AC-RPT-01: totals equal the sum of item rows (0.5417ms)
+✔ TEST-S2-U06 / AC-DUE-05: approval is refused once the due date has passed (5.1949ms)
+✔ TEST-S2-U07 / AC-RET-01: owner's return report does not restore stock (7.6118ms)
+✔ TEST-S2-U08 / AC-RET-02,03: custodian confirmation restores stock exactly once (2.0365ms)
+✔ TEST-S2-U09 / AC-RET-03: confirming a APPROVED request is a conflict and stock is unchanged (0.9424ms)
+✔ TEST-S2-U09 / AC-RET-03: confirming a PENDING request is a conflict and stock is unchanged (0.7689ms)
+✔ TEST-S2-U09 / AC-RET-03: confirming a REJECTED request is a conflict and stock is unchanged (0.3293ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 676.6407
