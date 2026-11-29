@@ -1,0 +1,114 @@
+diff --git a/docs/sprints/sprint-1/inventory-borrowing.md b/docs/sprints/sprint-1/inventory-borrowing.md
+index 35a5216..4532a89 100644
+--- a/docs/sprints/sprint-1/inventory-borrowing.md
++++ b/docs/sprints/sprint-1/inventory-borrowing.md
+@@ -5,5 +5,5 @@
+ - Features: F-01 through F-06
+-- Linked requirements: FR-01..07, BR-01..07 and NFR-01..05
++- Linked requirements: FR-01..07, BR-01..08 and NFR-01..05
+ - Actors: Borrower and Custodian
+-- Version: 1.0 baseline created with the implementation; future contract changes must be committed visibly rather than overwriting history.
++- Version: 1.1 (2026-11-29, CR-L7-01 / Issue #23). 1.0 was the baseline created with the implementation; future contract changes must be committed visibly rather than overwriting history. See "Change log" at the end.
+ 
+@@ -12,3 +12,3 @@
+ 1. Borrower logs in and retrieves the inventory catalogue.
+-2. Borrower selects an available item, positive quantity and purpose.
++2. Borrower selects an available item, a quantity of 1-3 units (v1.1) within available stock, and a purpose.
+ 3. Server records a `PENDING` request without decrementing stock.
+@@ -26,2 +26,4 @@
+ - Zero, fractional, negative or excessive quantities are rejected.
++- *(v1.1)* A new request for more than 3 units is rejected with 400 and nothing is stored, even when stock is sufficient. Check order on create: authenticate (401) -> Borrower role (403) -> input validation (400) -> 3-unit creation cap (400) -> active item (404) -> current stock (409) -> store `PENDING`. The cap is a creation-only rule (`assertWithinRequestCap`); it is **not** added to `assertAvailableQuantity`, which approval also uses.
++- *(v1.1)* Requests stored before v1.1 with 4 or more units are not truncated or rejected: approval and return use the stored quantity under the unchanged BR-02/03/05/06 rules. No data migration.
+ - An already reviewed request cannot be reviewed again.
+@@ -40,3 +42,3 @@
+ | AC-INV-02 | A Custodian can add positive stock; a Borrower cannot. |
+-| AC-BR-01 | A Borrower can create a positive request within currently available stock. |
++| AC-BR-01 | *(v1.1)* A Borrower can create a request of 1-3 units within currently available stock. *(v1.0: "a positive request within currently available stock".)* |
+ | AC-BR-02 | Zero, negative, fractional or malformed quantities are rejected and nothing is stored. |
+@@ -46,2 +48,8 @@
+ | AC-BR-06 | A Borrower list contains only that Borrower's requests; Custodian list contains all requests. |
++| AC-L7-01 | *(v1.1)* Stock 10, quantity 3 -> 201 `PENDING`; stock still 10 (boundary, accepted). |
++| AC-L7-02 | *(v1.1)* Stock 10, quantity 4 -> 400 `BAD_REQUEST`; no request stored; stock still 10 (boundary, rejected). |
++| AC-L7-03 | *(v1.1)* Stock 2, quantity 3 -> still 409 (stock check unchanged); no request stored. |
++| AC-L7-04 | *(v1.1)* A request stored with quantity 4 before the change can still be approved (10 -> 6) and returned by its owner (6 -> 10); non-owner return stays 403. |
++| AC-L7-05 | *(v1.1)* Custodian submitting a request gets 403 and unauthenticated gets 401, also for quantity 4 (guards run before the cap). Inventory creation with quantity 10 is not capped. |
++| AC-L7-06 | *(v1.1)* The borrow dialog shows `ขอยืมได้ครั้งละไม่เกิน 3 ชิ้น` and limits the input to min(3, available). |
+ | AC-PERSIST-01 | A completed request and its stock values are retrievable from PostgreSQL after process/container restart. |
+@@ -50,2 +58,9 @@
+ 
++## Change log
++
++| Version | Date | Change | Reviewed |
++|---|---|---|---|
++| 1.0 | 2026-11-10 | Baseline | Sprint 1 PR review |
++| 1.1 | 2026-11-29 | FR-03 / BR-08 3-unit creation cap; AC-BR-01 revised; AC-L7-01..06 added; failure order and historical-data rule added | Natsumi Takagi on PR (contract commit, before code) |
++
+ ## Product Definition of Done
+diff --git a/docs/sprints/sprint-1/sts.md b/docs/sprints/sprint-1/sts.md
+index 7089616..132ea1a 100644
+--- a/docs/sprints/sprint-1/sts.md
++++ b/docs/sprints/sprint-1/sts.md
+@@ -14,2 +14,10 @@
+ | TEST-I06 | AC-AUTH-04 | API/DB integration | Valid Borrower session | Logout then GET `/api/auth/me` | 204 then 401. |
++| TEST-L7-U01 | AC-L7-01, AC-L7-02 | Unit (service, stubbed DB) | Item stock 10 | `create` with quantity 3, then 4 | 3 stored as request; 4 throws `BAD_REQUEST`, no `create` call. *(v1.1)* |
++| TEST-L7-U02 | AC-L7-03 | Unit (service, stubbed DB) | Item stock 2 | `create` with quantity 3 | `CONFLICT`; nothing stored. *(v1.1)* |
++| TEST-L7-U03 | AC-L7-04 | Unit | Available 10; stored quantity 4 | `assertAvailableQuantity(10, 4)` (approval path) | No error: cap not applied to approval. *(v1.1)* |
++| TEST-L7-I01 | AC-L7-01, AC-L7-02, AC-L7-03 | API/DB integration | Borrower; item stock 10, then item stock 2 | POST request qty 3, qty 4; qty 3 on stock 2 | 201 PENDING; 400 with no new row and stock 10; 409. *(v1.1)* |
++| TEST-L7-I02 | AC-L7-04 | API/DB integration | Historical PENDING qty 4 inserted directly in DB (pre-v1.1 data) | Custodian approves; other borrower returns; owner returns | 200 stock 10->6; 403; 200 stock 6->10. *(v1.1)* |
++| TEST-L7-I03 | AC-L7-05 | API/DB integration | Custodian session; no session | POST request qty 4 | 403; 401; no row stored. *(v1.1)* |
++| TEST-L7-I04 | AC-L7-05 | API/DB integration | Custodian session | POST `/api/items` with `totalQuantity` 10 | 201; response and DB have total 10 and available 10 (inventory not capped). *(v1.1, added after contract review P2)* |
++| TEST-L7-M01 | AC-L7-06 | Manual UI (deployed) | Borrower; item with stock >= 4 | Open borrow dialog | Message `ขอยืมได้ครั้งละไม่เกิน 3 ชิ้น`; input max 3. *(v1.1)* |
+ | TEST-CI01 | AC-BUILD-01 | Build/system | Clean GitHub runner and PostgreSQL service | Install, migrate, test, build, Docker build | Required `test-and-docker` job passes. |
+@@ -17,2 +25,4 @@
+ 
++Version 1.1 (2026-11-29, CR-L7-01 / Issue #23) adds the TEST-L7 rows. TEST-U01..04 and TEST-I01..06 are unchanged and stay in the regression suite; TEST-I04/I05 use quantities 1 and 2, which stay valid under v1.1.
++
+ Actual local/CI results must be recorded with the tested commit in the submission evidence. The committed tests are the executable source of truth; this table is the planned contract.
+diff --git a/docs/srs.md b/docs/srs.md
+index d5a770c..a76b8da 100644
+--- a/docs/srs.md
++++ b/docs/srs.md
+@@ -10,3 +10,3 @@ The equipment custodian currently cannot see all borrowing activity and stock av
+ |---|---|
+-| Borrower | Sign in, view inventory, request an available quantity, view only their own requests, and return their own approved items. |
++| Borrower | Sign in, view inventory, request an available quantity (1-3 units per new request, v1.1), view only their own requests, and return their own approved items. |
+ | Custodian | Sign in, add inventory, view all requests, and approve or reject pending requests. |
+@@ -25,3 +25,3 @@ Explicit exclusions for Sprint 1 are self-registration, password recovery, item
+ | FR-02 | An authenticated user can list active items and see total and available quantities. |
+-| FR-03 | A Borrower can submit a request for a positive available quantity with a purpose. |
++| FR-03 | *(v1.1, CR-L7-01 / Issue #23)* A Borrower can submit a new request for 1, 2 or 3 units, not exceeding the currently available quantity, with a purpose. Submission does not allocate stock. *(v1.0: "a request for a positive available quantity with a purpose".)* |
+ | FR-04 | A Borrower can see their own requests and their current states. |
+@@ -42,2 +42,3 @@ Explicit exclusions for Sprint 1 are self-registration, password recovery, item
+ | BR-07 | Rejection requires a recorded reason. |
++| BR-08 | *(new in v1.1, CR-L7-01)* A newly created borrow request may contain at most 3 units. A larger quantity is rejected with HTTP 400 and creates no request and no stock change. The cap applies only at creation: requests created before v1.1 keep their stored quantity and can still be approved (if stock allows) and returned. It is a per-request cap, not a per-user total, and does not apply to inventory quantities (BR-01). |
+ 
+@@ -54,2 +55,9 @@ Explicit exclusions for Sprint 1 are self-registration, password recovery, item
+ 
++## Change history
++
++| Version | Date | Change | Source |
++|---|---|---|---|
++| 1.0 | 2026-11-10 | Sprint 1 baseline | Sprint 1 release |
++| 1.1 | 2026-11-29 | FR-03 revised; BR-08 added (3-unit cap on new requests) | CR-L7-01, Issue #23 |
++
+ ## Assumptions and decisions
+diff --git a/docs/system-sds.md b/docs/system-sds.md
+index f668b9c..558ecbd 100644
+--- a/docs/system-sds.md
++++ b/docs/system-sds.md
+@@ -57,2 +57,3 @@ erDiagram
+ - Loading, empty, success, validation and server-error states are visible.
++- *(v1.1)* The borrow dialog states the 3-unit cap and sets the quantity input max to min(3, available).
+ - Destructive-looking decisions use clear labels and recorded reasons.
+@@ -64,2 +65,3 @@ erDiagram
+ - Errors use `{ "error": { "code": "...", "message": "..." } }`.
++- *(v1.1)* POST `/api/borrow-requests` with `quantity` above 3 returns 400 `BAD_REQUEST` ("A new request may contain at most 3 units.") with no write. The request schema keeps its 1..1000 integer check; the cap is a domain rule in the service so every caller is covered.
+ - Validation errors return 400, unauthenticated returns 401, forbidden returns 403, missing resources return 404 and rule conflicts return 409.
+diff --git a/docs/traceability.md b/docs/traceability.md
+index 9ff4125..4bad00b 100644
+--- a/docs/traceability.md
++++ b/docs/traceability.md
+@@ -7,2 +7,3 @@
+ | FR-03, BR-01 | F-03 Borrow request | AC-BR-01, AC-BR-02 | Unit and integration tests | 1 |
++| FR-03 v1.1, BR-08 | F-03 Borrow request (3-unit creation cap) | AC-L7-01..06 | TEST-L7-U01..03, TEST-L7-I01..03, TEST-L7-M01 | 1 (Lab 7 maintenance, CR-L7-01) |
+ | FR-04, BR-05 | F-03 Borrow request | AC-BR-06 | API ownership test and UI journey | 1 |

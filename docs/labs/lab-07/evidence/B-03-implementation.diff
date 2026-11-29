@@ -1,0 +1,68 @@
+diff --git a/client/src/App.jsx b/client/src/App.jsx
+index 840e639..edfbcf9 100644
+--- a/client/src/App.jsx
++++ b/client/src/App.jsx
+@@ -140,6 +140,9 @@ function RequestRow({ request, role, onApprove, onReject, onReturn, busy }) {
+   );
+ }
+ 
++// BR-08 (contract v1.1): the API enforces the cap; the dialog only guides the user.
++const MAX_NEW_REQUEST_QUANTITY = 3;
++
+ function BorrowDialog({ item, onClose, onSubmit, busy }) {
+   const [quantity, setQuantity] = useState(1);
+   const [purpose, setPurpose] = useState("");
+@@ -157,10 +160,11 @@ function BorrowDialog({ item, onClose, onSubmit, busy }) {
+         <p className="eyebrow">คำขอยืมใหม่</p>
+         <h2 id="borrow-title">{item.name}</h2>
+         <p className="muted">มีให้ยืม {item.availableQuantity} จากทั้งหมด {item.totalQuantity} ชิ้น</p>
++        <p className="muted">ขอยืมได้ครั้งละไม่เกิน {MAX_NEW_REQUEST_QUANTITY} ชิ้น</p>
+         <form onSubmit={submit} className="form-stack">
+           <label>
+             จำนวน
+-            <input type="number" min="1" max={item.availableQuantity} value={quantity} onChange={(event) => setQuantity(event.target.value)} required />
++            <input type="number" min="1" max={Math.min(MAX_NEW_REQUEST_QUANTITY, item.availableQuantity)} value={quantity} onChange={(event) => setQuantity(event.target.value)} required />
+           </label>
+           <label>
+             วัตถุประสงค์
+diff --git a/server/src/borrowService.js b/server/src/borrowService.js
+index 3887ead..301b06d 100644
+--- a/server/src/borrowService.js
++++ b/server/src/borrowService.js
+@@ -4,6 +4,7 @@ import {
+   assertBorrowerOwnsRequest,
+   assertPending,
+   assertPositiveQuantity,
++  assertWithinRequestCap,
+ } from "./domain/borrowRules.js";
+ import { badRequest, notFound } from "./errors.js";
+ 
+@@ -24,6 +25,7 @@ export const createBorrowService = (db) => ({
+ 
+   async create(user, input) {
+     assertPositiveQuantity(input.quantity);
++    assertWithinRequestCap(input.quantity);
+     const item = await db.item.findUnique({ where: { id: input.itemId } });
+     if (!item || !item.active) throw notFound("Active item not found.");
+     assertAvailableQuantity(item.availableQuantity, input.quantity);
+diff --git a/server/src/domain/borrowRules.js b/server/src/domain/borrowRules.js
+index 167957b..feab8c9 100644
+--- a/server/src/domain/borrowRules.js
++++ b/server/src/domain/borrowRules.js
+@@ -6,6 +6,16 @@ export const assertPositiveQuantity = (quantity) => {
+   }
+ };
+ 
++// BR-08 (contract v1.1, CR-L7-01): creation-only cap. Do not call this from approval or
++// return, so requests stored before v1.1 with more than 3 units keep their lifecycle.
++export const MAX_NEW_REQUEST_QUANTITY = 3;
++
++export const assertWithinRequestCap = (quantity) => {
++  if (quantity > MAX_NEW_REQUEST_QUANTITY) {
++    throw badRequest(`A new request may contain at most ${MAX_NEW_REQUEST_QUANTITY} units.`);
++  }
++};
++
+ export const assertAvailableQuantity = (available, requested) => {
+   assertPositiveQuantity(requested);
+   if (available < requested) {
