@@ -18,6 +18,7 @@
 | TEST-L7-I01 | AC-L7-01, AC-L7-02, AC-L7-03 | API/DB integration | Borrower; item stock 10, then item stock 2 | POST request qty 3, qty 4; qty 3 on stock 2 | 201 PENDING; 400 with no new row and stock 10; 409. *(v1.1)* |
 | TEST-L7-I02 | AC-L7-04 | API/DB integration | Historical PENDING qty 4 inserted directly in DB (pre-v1.1 data) | Custodian approves; other borrower returns; owner returns | 200 stock 10->6; 403; 200 stock 6->10. *(v1.1)* |
 | TEST-L7-I03 | AC-L7-05 | API/DB integration | Custodian session; no session | POST request qty 4 | 403; 401; no row stored. *(v1.1)* |
+| TEST-L7-I04 | AC-L7-05 | API/DB integration | Custodian session | POST `/api/items` with `totalQuantity` 10 | 201; response and DB have total 10 and available 10 (inventory not capped). *(v1.1, added after contract review P2)* |
 | TEST-L7-M01 | AC-L7-06 | Manual UI (deployed) | Borrower; item with stock >= 4 | Open borrow dialog | Message `ขอยืมได้ครั้งละไม่เกิน 3 ชิ้น`; input max 3. *(v1.1)* |
 | TEST-CI01 | AC-BUILD-01 | Build/system | Clean GitHub runner and PostgreSQL service | Install, migrate, test, build, Docker build | Required `test-and-docker` job passes. |
 | TEST-SMOKE01 | AC-OPS-01 | Live smoke | Deployed Cloud Run URL | Check health, readiness, HTML and optional login/items | All configured checks return expected values. |

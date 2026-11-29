@@ -210,6 +210,21 @@ test("TEST-L7-I03 / AC-L7-05: guards still run first for quantity 4 (custodian 4
   assert.equal(await requestCount(kit.id), 0);
 });
 
+test("TEST-L7-I04 / AC-L7-05: custodian can still add inventory of 10 units through the API (cap is not on inventory)", async () => {
+  const response = await custodian.post("/api/items").send({
+    name: "Lab 7 inventory regression kit",
+    description: "BR-08 must not cap inventory quantities",
+    totalQuantity: 10,
+  });
+  assert.equal(response.status, 201);
+  assert.equal(response.body.item.totalQuantity, 10);
+  assert.equal(response.body.item.availableQuantity, 10);
+
+  const stored = await db.item.findUnique({ where: { id: response.body.item.id } });
+  assert.equal(stored.totalQuantity, 10);
+  assert.equal(stored.availableQuantity, 10);
+});
+
 test("AC-AUTH-04: logout invalidates the stored session", async () => {
   const logout = await borrower.post("/api/auth/logout");
   assert.equal(logout.status, 204);

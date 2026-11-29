@@ -56,7 +56,7 @@ Canonical versions: AC in `docs/sprints/sprint-1/inventory-borrowing.md` v1.1, t
 | AC-L7-02 | Borrower; stock 10; quantity 4 | 201 PENDING | 400; no request; stock still 10 (rejected boundary, the RED case) | TEST-L7-U01, TEST-L7-I01 |
 | AC-L7-03 | Borrower; stock 2; quantity 3 | 409 | 409 unchanged; no request | TEST-L7-U02, TEST-L7-I01 |
 | AC-L7-04 | Historical PENDING qty 4, stock 10; approve; non-owner return; owner return | 200 10->6; 403; 200 6->10 | Same - no retroactive cap | TEST-L7-U03, TEST-L7-I02 |
-| AC-L7-05 | Custodian or no session submits qty 4; Custodian adds item qty 10 | 403 / 401; 201 | Same - guards run before the cap; inventory not capped | TEST-L7-I03, existing TEST-I03 |
+| AC-L7-05 | Custodian or no session submits qty 4; Custodian adds item qty 10 | 403 / 401; 201 | Same - guards run before the cap; inventory not capped | TEST-L7-I03, TEST-L7-I04 (added after review), existing TEST-I03 |
 | AC-L7-06 | Borrower opens borrow dialog | input max = available | Message `ขอยืมได้ครั้งละไม่เกิน 3 ชิ้น`; max = min(3, available) | TEST-L7-M01 (manual) |
 
 Invalid quantities (0, -1, 1.5, string, null) keep returning 400 (existing AC-BR-02 / TEST-U01). No existing test is deleted or weakened; TEST-I04/I05 use quantities 1 and 2, which remain valid.
