@@ -55,6 +55,7 @@ erDiagram
 - Borrowers see stock cards and only their own request history.
 - Custodians see all requests and the add-item form.
 - Loading, empty, success, validation and server-error states are visible.
+- *(v1.1)* The borrow dialog states the 3-unit cap and sets the quantity input max to min(3, available).
 - Destructive-looking decisions use clear labels and recorded reasons.
 - Layout adapts from mobile to desktop; labels are associated with controls.
 
@@ -62,6 +63,7 @@ erDiagram
 
 - JSON request/response bodies under `/api`.
 - Errors use `{ "error": { "code": "...", "message": "..." } }`.
+- *(v1.1)* POST `/api/borrow-requests` with `quantity` above 3 returns 400 `BAD_REQUEST` ("A new request may contain at most 3 units.") with no write. The request schema keeps its 1..1000 integer check; the cap is a domain rule in the service so every caller is covered.
 - Validation errors return 400, unauthenticated returns 401, forbidden returns 403, missing resources return 404 and rule conflicts return 409.
 - `GET /api/health` checks the process; `GET /api/ready` queries PostgreSQL.
 

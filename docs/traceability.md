@@ -5,6 +5,7 @@
 | FR-01 | F-01 Authentication | AC-AUTH-01..04 | `server/tests/integration/api.test.js` | 1 |
 | FR-02 | F-02 Inventory catalogue | AC-INV-01 | Integration API and UI journey | 1 |
 | FR-03, BR-01 | F-03 Borrow request | AC-BR-01, AC-BR-02 | Unit and integration tests | 1 |
+| FR-03 v1.1, BR-08 | F-03 Borrow request (3-unit creation cap) | AC-L7-01..06 | TEST-L7-U01..03, TEST-L7-I01..03, TEST-L7-M01 | 1 (Lab 7 maintenance, CR-L7-01) |
 | FR-04, BR-05 | F-03 Borrow request | AC-BR-06 | API ownership test and UI journey | 1 |
 | FR-05, BR-02, BR-03, BR-07 | F-04 Request review | AC-BR-03, AC-BR-04 | Unit and integration tests | 1 |
 | FR-06, BR-05, BR-06 | F-05 Return | AC-BR-05 | Unit and integration tests | 1 |

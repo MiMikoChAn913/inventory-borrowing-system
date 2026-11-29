@@ -31,3 +31,15 @@ Version 1.0 (2026-11-29), committed with the contract before implementation. Clo
 | TEST-I04 | After the Borrower's return the expected state becomes `RETURN_REQUESTED` with stock still 1; a Custodian confirm then gives `RETURNED` and stock 2. Ownership assertions kept. | FR-06/BR-06 v2.0 (F-08). |
 | TEST-I04, TEST-I05 | Create bodies add `dueDate` (today + 7). Assertions unchanged. | FR-08 makes `dueDate` required. |
 | TEST-U01..U04, unit tests for #20 | Unchanged. | Rules not affected. |
+
+### STS v1.1 (2026-11-29) - integration with Lab 7 contract v1.1 (CR-L7-01, PR #25)
+
+Lab 7 merged into `staging` while Sprint 2 was in review. On merging `staging` into the Sprint 2 branch:
+
+| Lab 7 test | Revision | Reason |
+|---|---|---|
+| TEST-L7-U01..U02 (`requestCap.test.js`) | Inputs add `dueDate`; service gets a fixed clock. Assertions unchanged. | FR-08 makes `dueDate` required. |
+| TEST-L7-I01, TEST-L7-I03 | Create bodies add `dueDate`. Assertions unchanged. | FR-08. |
+| TEST-L7-I02 | Owner return now leaves stock at 6 (`RETURN_REQUESTED`); a Custodian confirm restores 10. Non-owner 403 kept. | FR-06/BR-06 v2.0 (F-08). |
+
+Create check order after the merge: 401 -> 403 -> 400 schema -> 400 BR-08 cap -> 400 BR-09 due-date window -> 404 -> 409.
