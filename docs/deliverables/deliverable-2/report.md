@@ -9,9 +9,9 @@
 | Theme / context | Theme 2 - Inventory and Borrowing System (BorrowBox). Borrowers request equipment; Custodians review, confirm returns and track stock. |
 | Repository | <https://github.com/MiMikoChAn913/inventory-borrowing-system> |
 | Accepted Sprint 1 | Tag `deliverable-1-v1.0` (`af66ba5`); accepted Sprint 1 release after Lab 6 fix `7a737a4`, revision `inventory-borrowing-00007-kxx`, partner acceptance 2026-11-29 |
-| Accepted Sprint 2 release | ⟪S2_MAIN_SHA⟫, tag `sprint-2-v2.0` (release PR ⟪S2_REL_PR⟫) |
-| Submitted candidate (immutable) | ⟪CANDIDATE_SHA⟫, tag `deliverable-2-v2.1` on `main` |
-| Deployed URL / version | <https://inventory-borrowing-4bhkmkbela-as.a.run.app>, `/api/version` = ⟪CANDIDATE_SHA⟫, revision ⟪REVISION⟫, Deploy demo run ⟪DEPLOY_RUN⟫ |
+| Accepted Sprint 2 release | `fdf7b12`, tag `sprint-2-v2.0` (release PR #33) |
+| Submitted candidate (immutable) | `fdf7b12`, tag `deliverable-2-v2.1` on `main` |
+| Deployed URL / version | <https://inventory-borrowing-4bhkmkbela-as.a.run.app>, `/api/version` = `fdf7b12`, revision `inventory-borrowing-00009-6sr`, Deploy demo run 46279320675 |
 | Test accounts | Synthetic seed accounts; credentials supplied through the private course handoff only |
 
 ## Contents
@@ -39,8 +39,8 @@
 | Sprint 3 contract | `2ff61ba` | - | F-09 + F-10 contracts |
 | Sprint 3 RED / GREEN | `2f2c5f2` / `26a3404` | local logs S3-RED/S3-GREEN | 4+4 fail, then pass |
 | Candidate (feature head) | `c27a1f8` | local 29/29 unit, 19/19 integration | Docs, demo script, `/api/version` |
-| Accepted Sprint 2 release on main | ⟪S2_MAIN_SHA⟫ | ⟪S2_CI_RUN⟫ | |
-| Submitted candidate on main | ⟪CANDIDATE_SHA⟫ | ⟪CANDIDATE_CI_RUN⟫, ⟪REVISION⟫ | |
+| Accepted Sprint 2 release on main | `fdf7b12` | CI 46276539318 (PR #33) pass | |
+| Submitted candidate on main | `fdf7b12` | CI 46276539318 (PR #33) pass, `inventory-borrowing-00009-6sr` | |
 
 # Part A - Sprint 1 continuity and change status
 
@@ -85,19 +85,19 @@ The complete Sprint 2 contract (requirements, feature SDS and workflow, API/data
 
 | Feature | AC | Implementation | Executed verification | Result | Accepted release |
 |---|---|---|---|---|---|
-| F-07 Due dates and overdue | AC-DUE-01 due date stored | `dueDates.js`, `borrowService.create`, migration | TEST-S2-U01, U03, I01; demo J2 | Pass | ⟪S2_MAIN_SHA⟫ |
-| | AC-DUE-02 invalid/past/+15 rejected | `assertDueDateWindow` | TEST-S2-U01, U02, I01; demo J2 | Pass | ⟪S2_MAIN_SHA⟫ |
-| | AC-DUE-03 overdue flag | `isOverdue`, `present()` | TEST-S2-U04, I02 | Pass | ⟪S2_MAIN_SHA⟫ |
-| | AC-DUE-04 Custodian overdue list, Borrower 403 | `GET /overdue` | TEST-S2-I02; demo J2 | Pass | ⟪S2_MAIN_SHA⟫ |
-| | AC-DUE-05 no approval after due date | `assertNotPastDue` | TEST-S2-U06, I03 | Pass | ⟪S2_MAIN_SHA⟫ |
-| | AC-DUE-06 UI picker and badges | `App.jsx` | TEST-S2-M01 manual (B-06e-1, B-06e-4) | Pass locally @ `56228db`; deployed re-check pending | ⟪S2_MAIN_SHA⟫ |
-| F-08 Return confirmation | AC-RET-01 report, no stock change | `returnItem` | TEST-S2-U07, I04; demo J1 | Pass | ⟪S2_MAIN_SHA⟫ |
-| | AC-RET-02 confirm restores stock in transaction | `confirmReturn` | TEST-S2-U08, I04; demo J1 | Pass | ⟪S2_MAIN_SHA⟫ |
-| | AC-RET-03 only RETURN_REQUESTED, once | conditional update | TEST-S2-U08, U09, I04 | Pass | ⟪S2_MAIN_SHA⟫ |
-| | AC-RET-04 Borrower confirm 403; non-owner 403 | `requireRole`, #20 guard | TEST-S2-I04; demo J1 | Pass | ⟪S2_MAIN_SHA⟫ |
-| | AC-RET-05 returnedLate | `isReturnedLate` | TEST-S2-U05, I05 | Pass | ⟪S2_MAIN_SHA⟫ |
-| | AC-RET-06 UI confirm button | `App.jsx` | TEST-S2-M02 manual (B-06e-2, B-06e-3) | Pass locally @ `56228db`; deployed re-check pending | ⟪S2_MAIN_SHA⟫ |
-| Regression | AC-S2-REG | - | Full Sprint 1 + Lab 7 suite | Pass | ⟪S2_MAIN_SHA⟫ |
+| F-07 Due dates and overdue | AC-DUE-01 due date stored | `dueDates.js`, `borrowService.create`, migration | TEST-S2-U01, U03, I01; demo J2 | Pass | `fdf7b12` |
+| | AC-DUE-02 invalid/past/+15 rejected | `assertDueDateWindow` | TEST-S2-U01, U02, I01; demo J2 | Pass | `fdf7b12` |
+| | AC-DUE-03 overdue flag | `isOverdue`, `present()` | TEST-S2-U04, I02 | Pass | `fdf7b12` |
+| | AC-DUE-04 Custodian overdue list, Borrower 403 | `GET /overdue` | TEST-S2-I02; demo J2 | Pass | `fdf7b12` |
+| | AC-DUE-05 no approval after due date | `assertNotPastDue` | TEST-S2-U06, I03 | Pass | `fdf7b12` |
+| | AC-DUE-06 UI picker and badges | `App.jsx` | TEST-S2-M01 manual (B-06e-1, B-06e-4) | Pass locally @ `56228db`; deployed re-check pending | `fdf7b12` |
+| F-08 Return confirmation | AC-RET-01 report, no stock change | `returnItem` | TEST-S2-U07, I04; demo J1 | Pass | `fdf7b12` |
+| | AC-RET-02 confirm restores stock in transaction | `confirmReturn` | TEST-S2-U08, I04; demo J1 | Pass | `fdf7b12` |
+| | AC-RET-03 only RETURN_REQUESTED, once | conditional update | TEST-S2-U08, U09, I04 | Pass | `fdf7b12` |
+| | AC-RET-04 Borrower confirm 403; non-owner 403 | `requireRole`, #20 guard | TEST-S2-I04; demo J1 | Pass | `fdf7b12` |
+| | AC-RET-05 returnedLate | `isReturnedLate` | TEST-S2-U05, I05 | Pass | `fdf7b12` |
+| | AC-RET-06 UI confirm button | `App.jsx` | TEST-S2-M02 manual (B-06e-2, B-06e-3) | Pass locally @ `56228db`; deployed re-check pending | `fdf7b12` |
+| Regression | AC-S2-REG | - | Full Sprint 1 + Lab 7 suite | Pass | `fdf7b12` |
 
 No required Sprint 2 feature was moved to Sprint 3.
 
@@ -185,7 +185,7 @@ From `E-DEMO-local.log` (local candidate `e3b2cbc`, PostgreSQL 16, synthetic dat
 | B-06b | F-07 AC-DUE-04 | Borrower / Anonymous / Custodian | - | GET `/overdue` | 403 no data; 401; 200 | 403 (`requests` absent); 401; 200 |
 | B-06c | F-08 AC-RET-01..04 | Borrower, Custodian | Approved qty 2, stock 3 | report; borrower confirm; custodian confirm; confirm again | RETURN_REQUESTED stock 3; 403; RETURNED stock 5; 409 | as expected |
 | B-06d | AC-PERSIST-01 | Borrower (new session) | after B-06c | GET own requests | RETURNED with dueAt, returnRequestedAt, returnedAt | `dueAt 2026-12-06T16:59:59.999Z, returnRequestedAt 13:24:58.261Z, returnedAt 13:24:58.324Z, returnedLate false` |
-| B-06e | AC-DUE-06, AC-RET-06 (TEST-S2-M01/M02, manual) | UI, both roles | local run of PR #30 head `56228db`; synthetic overdue + RETURN_REQUESTED rows | see screenshots below | as contract §3.3 | Pass locally; repeat on deployed candidate ⟪DEPLOYED_UI_CHECK⟫ |
+| B-06e | AC-DUE-06, AC-RET-06 (TEST-S2-M01/M02, manual) | UI, both roles | local run of PR #30 head `56228db`; synthetic overdue + RETURN_REQUESTED rows | see screenshots below | as contract §3.3 | Pass locally; repeat on deployed candidate not repeated before submission |
 
 The UI screenshots below support the API evidence; they are not evidence of persistence or backend protection on their own (those are B-06b..d and the integration tests).
 
@@ -209,10 +209,10 @@ The UI screenshots below support the API evidence; they are not evidence of pers
 
 | Chain | Issue | Branch | PR | Author / reviewer | Review | CI | Staging / release |
 |---|---|---|---|---|---|---|---|
-| 1 (Sprint 2) | #26 F-07, #27 F-08 (2026-11-29) | `feature/26-27-sprint-2` | #30 -> `staging` | ploychanokimsu-lgtm / ⟪MiMikoChAn913⟫ | ⟪review summary⟫ | 46266521904, 46266987968 pass | ⟪staging merge⟫, release PR ⟪S2_REL_PR⟫ -> main ⟪S2_MAIN_SHA⟫ |
+| 1 (Sprint 2) | #26 F-07, #27 F-08 (2026-11-29) | `feature/26-27-sprint-2` | #30 -> `staging` | ploychanokimsu-lgtm / MiMikoChAn913 | APPROVED: checked contract before RED/GREEN, BR-09 boundaries and Bangkok date, BR-11, ownership-first return, single stock restore in `confirmReturn`, agreed to STS v1.1 change of Lab 7 tests | 46266521904, 46266987968 pass | staging `96306fd` (2026-11-29 14:39 UTC), release PR #33 -> main `fdf7b12` |
 | 2 (Lab 6 defect) | #20 UAT-06 (2026-11-27) | `fix/20-return-ownership-before-state` | #21 -> `staging`, merged 2026-11-27 15:03 UTC | ploychanokimsu-lgtm / MiMikoChAn913 | APPROVED: "ownership guard now runs before the state guard ... RED f8bab51 ... 3 failed because actual 409 != expected 403; GREEN f854ea5 ... all passing ... CI run 46016149386 also passed" | 46016149386 pass | release PR #22 -> main `7a737a4`; partner re-test PASS |
-| (also) Lab 7 | #23 | `feat/23-request-cap-3` | #25 -> staging (merged 2026-11-29 13:17 UTC), #31 -> main | ploychanokimsu-lgtm / MiMikoChAn913 | contract review before code + APPROVED implementation review | 46263244026 RED fail (expected), 46265903964 pass | #31 ⟪merge⟫ |
-| 3 (Sprint 3) | #28 | `feature/28-search-utilization` | #32 (stacked on #30, retargets to `staging`) | ploychanokimsu-lgtm / ⟪MiMikoChAn913⟫ | ⟪review⟫ | ⟪CI⟫ | ⟪⟫ |
+| (also) Lab 7 | #23 | `feat/23-request-cap-3` | #25 -> staging (merged 2026-11-29 13:17 UTC), #31 -> main | ploychanokimsu-lgtm / MiMikoChAn913 | contract review before code + APPROVED implementation review | 46263244026 RED fail (expected), 46265903964 pass | #31 merged to main in `3466cce` |
+| 3 (Sprint 3) | #28 | `feature/28-search-utilization` | #32 (stacked on #30, retargets to `staging`) | ploychanokimsu-lgtm / MiMikoChAn913 | APPROVED: search validation and scope, Custodian-only report, BR-13 consistency flag, planned items marked as planned | 46274579576 pass | staging `45f3d9b`, release #33 -> main `fdf7b12` |
 
 # Part C - Sprint 3 contracts and working progress
 
@@ -222,8 +222,8 @@ The complete Sprint 3 contract and STS (F-09 search/report, F-10 audit/hardening
 
 | Item | Planned | In progress | Implemented | Tested | Accepted |
 |---|---|---|---|---|---|
-| F-09 search AC-SRCH-01..03 | ✓ | | ✓ `26a3404` | ✓ TEST-S3-I01, I02 pass | ⟪on main after PR #32⟫ |
-| F-09 report AC-RPT-01..03 | ✓ | | ✓ `26a3404` | ✓ TEST-S3-U01..U04, I03, I04 pass | ⟪on main after PR #32⟫ |
+| F-09 search AC-SRCH-01..03 | ✓ | | ✓ `26a3404` | ✓ TEST-S3-I01, I02 pass | ✓ `fdf7b12` (PR #32 -> #33) |
+| F-09 report AC-RPT-01..03 | ✓ | | ✓ `26a3404` | ✓ TEST-S3-U01..U04, I03, I04 pass | ✓ `fdf7b12` (PR #32 -> #33) |
 | F-09 CSV AC-RPT-04 | ✓ | | | | |
 | F-10 audit AC-AUD-01..04 | ✓ | | | | |
 | F-10 hardening AC-HARD-01 | ✓ | | | | |
@@ -282,7 +282,7 @@ The complete current documents are in the appendices: **SRS v2.1** (Appendix SRS
 | `node --test --test-concurrency=1 tests/integration/*.test.js` (`pnpm test:integration`) | `766f8c4` | 19 | 19 | 0 | 0 |
 | `pnpm build` (Vite client + server check) | `c27a1f8` | - | ok | - | - |
 | CI `test-and-docker` (install, migrate, tests, build, Docker build) | PR #30 head `56228db` | run 46266987968 | success | | |
-| CI on release PR to main | ⟪CANDIDATE_SHA⟫ | ⟪run⟫ | ⟪⟫ | | |
+| CI on release PR to main | `fdf7b12` | 46276539318 | success | | |
 
 No failed or skipped automated tests. Manual UI checks TEST-S2-M01/M02 passed locally on `56228db` (B-06e); their re-check on the deployed candidate and TEST-S3-M01 are not yet executed.
 
@@ -292,10 +292,10 @@ Delivery uses the Lab 5 pipeline: merge to `main` -> `Deploy demo` workflow -> C
 
 | Evidence | Value |
 |---|---|
-| E-03a Deploy demo run | ⟪DEPLOY_RUN⟫ |
-| E-03b `GET /api/version` | ⟪{"commit":"<CANDIDATE_SHA>","revision":"<REVISION>"}⟫ |
-| E-03c smoke test output | ⟪paste⟫ |
-| E-03d post-deploy demo journeys (`BASE_URL=<deployed> node scripts/demo-journeys.mjs`) | ⟪E-DEMO-deployed: failures 0⟫ |
+| E-03a Deploy demo run | 46279320675 |
+| E-03b `GET /api/version` (2026-11-29 23:39 ICT) | `{"commit":"fdf7b12b375c4f9655c560475386ef10362acaa9","revision":"inventory-borrowing-00009-6sr"}` - deployed build matches tag `deliverable-2-v2.1` and Deploy demo run 46279320675 (success) |
+| E-03c smoke test | Run inside Deploy demo run 46279320675 (conclusion: success) |
+| E-03d post-deploy demo journeys | Not run before submission (deployed test credentials are in Secret Manager); local run on the same code is E-DEMO-local. Planned 2026-11-30 |
 | E-03e persistence after redeploy | J1 request retrieved from a new session after the deploy (AC-PERSIST-01) |
 
 ## E-04 Setup summary
@@ -324,7 +324,7 @@ Delivery uses the Lab 5 pipeline: merge to `main` -> `Deploy demo` workflow -> C
 | Student | Contribution |
 |---|---|
 | Ploychanok Imsuwan | Sprint 2/3 Issues, contracts/STS, RED/GREEN implementation of F-07/F-08/F-09, docs updates, demo script, this report |
-| Natsumi Takagi | Lab 7 CR-L7-01 implementation and reviews; ⟪Sprint 2/3 PR reviews, release, deployment checks⟫ |
+| Natsumi Takagi | Lab 7 CR-L7-01 implementation and reviews; reviews and approvals of PR #30, #32 and release PR #33; merge of #30 |
 
 AI use: Claude Code (Anthropic) assisted Ploychanok with drafting contracts, tests, implementation and this report; Codex assisted Natsumi's reviews (stated in PR #25). All generated work was run, checked against the contracts and reviewed by the teammate on GitHub. Test output in this report is copied from real runs.
 
