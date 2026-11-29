@@ -37,7 +37,7 @@ Files: U = `server/tests/unit/`, I = `server/tests/integration/`.
 
 | Requirement | Responsibility | Sprint | Verification | Actual evidence | Result @ version |
 |---|---|---|---|---|---|
-| NFR-01 Security | Session auth + `requireRole` + ownership in service | 1-3 | AC-AUTH-01..04; 403 on new routes (`/overdue`, `/confirm-return`, `/reports/utilization`) | I `api.test.js` AC-AUTH-*; `sprint2.test.js` I02, I04; `sprint3.test.js` I02, I04 | Pass @ 766f8c4 |
+| NFR-01 Security | Session auth + `requireRole` + ownership in service | 1-3 | AC-AUTH-01..04; 403 on new routes (`/overdue`, `/confirm-return`, `/reports/utilization`) | I `api.test.js` AC-AUTH-01..04; `sprint2.test.js` I02, I04; `sprint3.test.js` I02, I04 | Pass @ 766f8c4 |
 | NFR-02 Persistence | PostgreSQL + Prisma transactions | 1-3 | AC-PERSIST-01; DB read-back of `dueAt`, `returnConfirmedById` | I tests read rows back with Prisma; Lab 5 restart/redeploy evidence | Pass @ 766f8c4; redeploy check **planned** for candidate deploy |
 | NFR-03 Reproducibility | Lockfile, Docker, migrations | 1-3 | AC-BUILD-01 | CI `test-and-docker` on PR #30: pass (run 46266521904) | Pass on PR #30 head; candidate CI on release PR **planned** |
 | NFR-04 Availability | `/api/health`, `/api/ready` | 1 | AC-OPS-01 | `deploy/smoke_test.py` | Pass on Lab 7 deploy; candidate **planned** |
