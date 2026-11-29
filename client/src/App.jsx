@@ -5,6 +5,7 @@ const statusLabel = {
   PENDING: "รอตรวจสอบ",
   APPROVED: "อนุมัติแล้ว",
   REJECTED: "ไม่อนุมัติ",
+  RETURN_REQUESTED: "รอยืนยันการคืน",
   RETURNED: "คืนแล้ว",
 };
 
@@ -13,6 +14,14 @@ const formatDate = (value) =>
     dateStyle: "medium",
     timeStyle: "short",
   }).format(new Date(value));
+
+const formatDay = (value) =>
+  new Intl.DateTimeFormat("th-TH", { dateStyle: "medium", timeZone: "Asia/Bangkok" }).format(new Date(value));
+
+// Sprint 2 F-07: Bangkok calendar date offset by whole days, as YYYY-MM-DD (server is authoritative).
+const MAX_LOAN_DAYS = 14;
+const bangkokDate = (offsetDays = 0) =>
+  new Date(Date.now() + 7 * 60 * 60 * 1000 + offsetDays * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
 
 function Notice({ notice, onClose }) {
   if (!notice) return null;
@@ -109,18 +118,21 @@ function ItemCard({ item, onBorrow }) {
   );
 }
 
-function RequestRow({ request, role, onApprove, onReject, onReturn, busy }) {
+function RequestRow({ request, role, onApprove, onReject, onReturn, onConfirmReturn, busy }) {
   return (
     <article className="request-row">
       <div className="request-row__main">
         <div className="request-row__title">
           <h3>{request.item.name}</h3>
           <span className={`status status--${request.status.toLowerCase()}`}>{statusLabel[request.status]}</span>
+          {request.overdue && <span className="status status--overdue">เกินกำหนด</span>}
+          {request.returnedLate && <span className="status status--late">คืนช้า</span>}
         </div>
         <p>{request.purpose}</p>
         <div className="request-meta">
           <span>จำนวน {request.quantity}</span>
           <span>{formatDate(request.requestedAt)}</span>
+          {request.dueAt && <span className={request.overdue ? "due due--overdue" : "due"}>กำหนดคืน {formatDay(request.dueAt)}</span>}
           {role === "CUSTODIAN" && <span>ผู้ยืม: {request.borrower.displayName}</span>}
         </div>
         {request.rejectionReason && <p className="rejection">เหตุผล: {request.rejectionReason}</p>}
@@ -135,6 +147,9 @@ function RequestRow({ request, role, onApprove, onReject, onReturn, busy }) {
         {role === "BORROWER" && request.status === "APPROVED" && (
           <button className="button button--secondary" disabled={busy} onClick={() => onReturn(request.id)}>แจ้งคืนอุปกรณ์</button>
         )}
+        {role === "CUSTODIAN" && request.status === "RETURN_REQUESTED" && (
+          <button className="button button--approve" disabled={busy} onClick={() => onConfirmReturn(request.id)}>ยืนยันรับคืน</button>
+        )}
       </div>
     </article>
   );
@@ -146,11 +161,12 @@ const MAX_NEW_REQUEST_QUANTITY = 3;
 function BorrowDialog({ item, onClose, onSubmit, busy }) {
   const [quantity, setQuantity] = useState(1);
   const [purpose, setPurpose] = useState("");
+  const [dueDate, setDueDate] = useState(() => bangkokDate(7));
   if (!item) return null;
 
   const submit = (event) => {
     event.preventDefault();
-    onSubmit({ itemId: item.id, quantity: Number(quantity), purpose });
+    onSubmit({ itemId: item.id, quantity: Number(quantity), purpose, dueDate });
   };
 
   return (
@@ -165,6 +181,11 @@ function BorrowDialog({ item, onClose, onSubmit, busy }) {
           <label>
             จำนวน
             <input type="number" min="1" max={Math.min(MAX_NEW_REQUEST_QUANTITY, item.availableQuantity)} value={quantity} onChange={(event) => setQuantity(event.target.value)} required />
+          </label>
+          <label>
+            กำหนดคืน
+            <input type="date" min={bangkokDate(0)} max={bangkokDate(MAX_LOAN_DAYS)} value={dueDate} onChange={(event) => setDueDate(event.target.value)} required />
+            <small className="muted">คืนได้ภายใน {MAX_LOAN_DAYS} วันนับจากวันนี้</small>
           </label>
           <label>
             วัตถุประสงค์
@@ -212,14 +233,20 @@ function AddItemForm({ onSubmit, busy }) {
 function Dashboard({ user, onLogout, setNotice }) {
   const [items, setItems] = useState([]);
   const [requests, setRequests] = useState([]);
+  const [overdue, setOverdue] = useState([]);
   const [busy, setBusy] = useState(false);
   const [borrowItem, setBorrowItem] = useState(null);
 
   const load = useCallback(async () => {
-    const [itemResult, requestResult] = await Promise.all([api.items(), api.requests()]);
+    const [itemResult, requestResult, overdueResult] = await Promise.all([
+      api.items(),
+      api.requests(),
+      user.role === "CUSTODIAN" ? api.overdue() : Promise.resolve(null),
+    ]);
     setItems(itemResult.items);
     setRequests(requestResult.requests);
-  }, []);
+    setOverdue(overdueResult ? overdueResult.requests : requestResult.requests.filter((request) => request.overdue));
+  }, [user.role]);
 
   useEffect(() => {
     load().catch((error) => setNotice({ kind: "error", message: error.message }));
@@ -274,7 +301,25 @@ function Dashboard({ user, onLogout, setNotice }) {
           <article><span>อุปกรณ์พร้อมยืม</span><strong>{items.reduce((sum, item) => sum + item.availableQuantity, 0)}</strong><small>ชิ้นในระบบ</small></article>
           <article><span>คำขอรอตรวจสอบ</span><strong>{pendingCount}</strong><small>รายการ</small></article>
           <article><span>กำลังยืม</span><strong>{approvedCount}</strong><small>รายการ</small></article>
+          <article className={overdue.length ? "stat--alert" : undefined}><span>เกินกำหนด</span><strong>{overdue.length}</strong><small>รายการ</small></article>
         </section>
+
+        {user.role === "CUSTODIAN" && overdue.length > 0 && (
+          <section className="section-block overdue-panel" aria-labelledby="overdue-title">
+            <div className="section-heading">
+              <div><p className="eyebrow">ต้องติดตาม</p><h2 id="overdue-title">รายการเกินกำหนด</h2></div>
+              <span className="count-pill">{overdue.length} รายการ</span>
+            </div>
+            <div className="table-scroll"><table className="data-table">
+              <thead><tr><th>ผู้ยืม</th><th>อุปกรณ์</th><th>จำนวน</th><th>กำหนดคืน</th></tr></thead>
+              <tbody>
+                {overdue.map((request) => (
+                  <tr key={request.id}><td>{request.borrower.displayName}</td><td>{request.item.name}</td><td>{request.quantity}</td><td>{formatDay(request.dueAt)}</td></tr>
+                ))}
+              </tbody>
+            </table></div>
+          </section>
+        )}
 
         {user.role === "CUSTODIAN" && <AddItemForm busy={busy} onSubmit={(input) => run(() => api.createItem(input), "เพิ่มอุปกรณ์แล้ว")} />}
 
@@ -302,7 +347,8 @@ function Dashboard({ user, onLogout, setNotice }) {
                 busy={busy}
                 onApprove={(id) => run(() => api.approve(id), "อนุมัติคำขอแล้ว")}
                 onReject={reject}
-                onReturn={(id) => run(() => api.returnItem(id), "บันทึกการคืนอุปกรณ์แล้ว")}
+                onReturn={(id) => run(() => api.returnItem(id), "แจ้งคืนแล้ว รอผู้ดูแลยืนยันรับคืน")}
+                onConfirmReturn={(id) => run(() => api.confirmReturn(id), "ยืนยันรับคืนแล้ว จำนวนคงเหลืออัปเดตแล้ว")}
               />
             ))}
           </div>
@@ -310,7 +356,7 @@ function Dashboard({ user, onLogout, setNotice }) {
       </main>
       <footer>
         <span>BorrowBox · Inventory & Borrowing System</span>
-        <span className="release-badge">CPE 334 · Lab 5 · CI/CD release</span>
+        <span className="release-badge">CPE 334 · Sprint 2 release</span>
       </footer>
 
       <BorrowDialog

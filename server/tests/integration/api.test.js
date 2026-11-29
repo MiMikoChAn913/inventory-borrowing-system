@@ -23,6 +23,9 @@ const credentials = {
 
 let item;
 
+// Sprint 2 (FR-08): new requests carry a due date; today + 7 in Bangkok.
+const dueDate = new Date(Date.now() + 7 * 60 * 60 * 1000 + 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+
 before(async () => {
   await db.borrowRequest.deleteMany();
   await db.session.deleteMany();
@@ -100,11 +103,12 @@ test("AC-AUTH-03: borrower cannot perform custodian operation", async () => {
   assert.equal(response.body.error.code, "FORBIDDEN");
 });
 
-test("AC-BR-01/04/05: request, approval and return persist through the API and database", async () => {
+test("AC-BR-01/04, AC-RET-01/02 (S2 rev of AC-BR-05): request, approval, return and confirmation persist through the API and database", async () => {
   const created = await borrower.post("/api/borrow-requests").send({
     itemId: item.id,
     quantity: 1,
     purpose: "Use in the CPE 334 classroom demonstration",
+    dueDate,
   });
   assert.equal(created.status, 201);
   assert.equal(created.body.request.status, "PENDING");
@@ -120,9 +124,16 @@ test("AC-BR-01/04/05: request, approval and return persist through the API and d
   const forbiddenReturn = await otherBorrower.post(`/api/borrow-requests/${requestId}/return`);
   assert.equal(forbiddenReturn.status, 403);
 
+  // Sprint 2 revision (F-08, FR-06/BR-06 v2.0): the Borrower's return is a report;
+  // stock is restored only when the Custodian confirms.
   const returned = await borrower.post(`/api/borrow-requests/${requestId}/return`);
   assert.equal(returned.status, 200);
-  assert.equal(returned.body.request.status, "RETURNED");
+  assert.equal(returned.body.request.status, "RETURN_REQUESTED");
+  assert.equal((await db.item.findUnique({ where: { id: item.id } })).availableQuantity, 1);
+
+  const confirmed = await custodian.post(`/api/borrow-requests/${requestId}/confirm-return`);
+  assert.equal(confirmed.status, 200);
+  assert.equal(confirmed.body.request.status, "RETURNED");
 
   const persisted = await db.borrowRequest.findUnique({ where: { id: requestId } });
   const afterReturn = await db.item.findUnique({ where: { id: item.id } });
@@ -140,6 +151,7 @@ test("AC-BR-03: approval rejects unavailable quantity without changing stock", a
     itemId: item.id,
     quantity: 2,
     purpose: "Reserve all projectors for a test",
+    dueDate,
   });
   assert.equal(created.status, 201);
 
@@ -162,19 +174,19 @@ const stockOf = async (itemId) => (await db.item.findUnique({ where: { id: itemI
 test("TEST-L7-I01 / AC-L7-01..03: new request accepts 3, rejects 4 with 400, keeps 409 for low stock", async () => {
   const kit = await createStockItem("Lab 7 Arduino kit", 10);
 
-  const three = await borrower.post("/api/borrow-requests").send({ itemId: kit.id, quantity: 3, purpose: "Cap boundary: 3 units" });
+  const three = await borrower.post("/api/borrow-requests").send({ itemId: kit.id, quantity: 3, purpose: "Cap boundary: 3 units", dueDate });
   assert.equal(three.status, 201);
   assert.equal(three.body.request.status, "PENDING");
   assert.equal(await stockOf(kit.id), 10);
 
-  const four = await borrower.post("/api/borrow-requests").send({ itemId: kit.id, quantity: 4, purpose: "Cap boundary: 4 units" });
+  const four = await borrower.post("/api/borrow-requests").send({ itemId: kit.id, quantity: 4, purpose: "Cap boundary: 4 units", dueDate });
   assert.equal(four.status, 400);
   assert.equal(four.body.error.code, "BAD_REQUEST");
   assert.equal(await requestCount(kit.id), 1);
   assert.equal(await stockOf(kit.id), 10);
 
   const lowStock = await createStockItem("Lab 7 low-stock kit", 2);
-  const overStock = await borrower.post("/api/borrow-requests").send({ itemId: lowStock.id, quantity: 3, purpose: "Cap boundary: stock 2" });
+  const overStock = await borrower.post("/api/borrow-requests").send({ itemId: lowStock.id, quantity: 3, purpose: "Cap boundary: stock 2", dueDate });
   assert.equal(overStock.status, 409);
   assert.equal(await requestCount(lowStock.id), 0);
 });
@@ -193,15 +205,19 @@ test("TEST-L7-I02 / AC-L7-04: a stored pre-v1.1 request for 4 units can still be
   const notOwner = await otherBorrower.post(`/api/borrow-requests/${historical.id}/return`);
   assert.equal(notOwner.status, 403);
 
+  // Sprint 2 revision (F-08): owner reports the return, the Custodian's confirmation restores stock.
   const returned = await borrower.post(`/api/borrow-requests/${historical.id}/return`);
   assert.equal(returned.status, 200);
   assert.equal(returned.body.request.quantity, 4);
+  assert.equal(await stockOf(kit.id), 6);
+  const confirmed = await custodian.post(`/api/borrow-requests/${historical.id}/confirm-return`);
+  assert.equal(confirmed.status, 200);
   assert.equal(await stockOf(kit.id), 10);
 });
 
 test("TEST-L7-I03 / AC-L7-05: guards still run first for quantity 4 (custodian 403, no session 401)", async () => {
   const kit = await createStockItem("Lab 7 guard kit", 10);
-  const body = { itemId: kit.id, quantity: 4, purpose: "Guard order check" };
+  const body = { itemId: kit.id, quantity: 4, purpose: "Guard order check", dueDate };
 
   const asCustodian = await custodian.post("/api/borrow-requests").send(body);
   assert.equal(asCustodian.status, 403);

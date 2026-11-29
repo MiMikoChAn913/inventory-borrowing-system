@@ -35,6 +35,20 @@ export const assertApproved = (status) => {
   }
 };
 
+// Sprint 2 F-08 (BR-06 v2.0): only a reported return can be confirmed.
+export const assertReturnRequested = (status) => {
+  if (status !== "RETURN_REQUESTED") {
+    throw conflict("Only a return awaiting confirmation can be confirmed.");
+  }
+};
+
+// Sprint 2 F-07 x F-04 (BR-11): a request whose due date has passed cannot be approved.
+export const assertNotPastDue = (dueAt, now) => {
+  if (dueAt != null && new Date(dueAt) < now) {
+    throw conflict("The due date of this request has passed; it cannot be approved.");
+  }
+};
+
 export const assertBorrowerOwnsRequest = (requestBorrowerId, currentUserId) => {
   if (requestBorrowerId !== currentUserId) {
     throw forbidden("A borrower may return only their own request.");

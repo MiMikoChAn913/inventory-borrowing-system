@@ -1,0 +1,31 @@
+# GREEN run, 2026-11-29T21:15:11+08:00, commit f570c44
+$ node --test tests/unit/*.test.js
+✔ AC-BR-01: positive quantity within available stock is accepted (2.9577ms)
+✔ AC-BR-02: quantity must be a positive whole number (1.5054ms)
+✔ AC-BR-03: request greater than available stock is rejected (2.7652ms)
+✔ AC-BR-04: only pending requests can be reviewed (0.592ms)
+✔ AC-BR-05: only approved requests can be returned (0.5925ms)
+✔ AC-AUTH-03: borrower cannot return another borrower's request (0.6942ms)
+✔ BR-05 #20: non-owner returning another borrower's RETURNED request gets 403 and nothing changes (6.0746ms)
+✔ BR-05 #20: non-owner returning another borrower's PENDING request gets 403 and nothing changes (0.5205ms)
+✔ BR-05 #20: non-owner returning another borrower's REJECTED request gets 403 and nothing changes (0.4312ms)
+✔ AC-BR-05 #20: owner still gets 409 for a request that is not APPROVED (0.6053ms)
+✔ TEST-S2-U01 / AC-DUE-01,02: due date window is today..today+14 inclusive (11.8994ms)
+✔ TEST-S2-U02 / AC-DUE-02: 'today' is the Bangkok calendar day, not the UTC day (0.9249ms)
+✔ TEST-S2-U03 / AC-DUE-01: due moment is the end of the Bangkok day (2.8706ms)
+✔ TEST-S2-U04 / AC-DUE-03: only APPROVED loans past their due moment are overdue (0.7464ms)
+✔ TEST-S2-U05 / AC-RET-05: returnedLate compares the reported hand-over with the due moment (0.6032ms)
+✔ TEST-S2-U06 / AC-DUE-05: approval is refused once the due date has passed (6.519ms)
+✔ TEST-S2-U07 / AC-RET-01: owner's return report does not restore stock (6.6821ms)
+✔ TEST-S2-U08 / AC-RET-02,03: custodian confirmation restores stock exactly once (1.9876ms)
+✔ TEST-S2-U09 / AC-RET-03: confirming a APPROVED request is a conflict and stock is unchanged (0.8195ms)
+✔ TEST-S2-U09 / AC-RET-03: confirming a PENDING request is a conflict and stock is unchanged (0.6786ms)
+✔ TEST-S2-U09 / AC-RET-03: confirming a REJECTED request is a conflict and stock is unchanged (0.706ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 682.5823

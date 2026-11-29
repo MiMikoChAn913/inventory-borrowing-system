@@ -16,6 +16,7 @@ enum BorrowStatus {
   PENDING
   APPROVED
   REJECTED
+  RETURN_REQUESTED
   RETURNED
 }
 
@@ -29,6 +30,7 @@ model User {
   sessions         Session[]
   borrowRequests   BorrowRequest[] @relation("BorrowerRequests")
   reviewedRequests BorrowRequest[] @relation("ReviewerRequests")
+  confirmedReturns BorrowRequest[] @relation("ReturnConfirmations")
 }
 
 model Session {
@@ -67,11 +69,17 @@ model BorrowRequest {
   requestedAt     DateTime     @default(now())
   reviewedAt      DateTime?
   returnedAt      DateTime?
-  borrower        User         @relation("BorrowerRequests", fields: [borrowerId], references: [id], onDelete: Restrict)
+  // Sprint 2 (F-07, F-08). Nullable so Sprint 1 rows stay valid.
+  dueAt               DateTime?
+  returnRequestedAt   DateTime?
+  returnConfirmedById String?
+  returnConfirmedBy   User?        @relation("ReturnConfirmations", fields: [returnConfirmedById], references: [id], onDelete: SetNull)
+  borrower       User         @relation("BorrowerRequests", fields: [borrowerId], references: [id], onDelete: Restrict)
   reviewer        User?        @relation("ReviewerRequests", fields: [reviewerId], references: [id], onDelete: SetNull)
   item            Item         @relation(fields: [itemId], references: [id], onDelete: Restrict)
 
   @@index([borrowerId])
   @@index([itemId])
   @@index([status])
+  @@index([status, dueAt])
 }

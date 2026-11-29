@@ -34,4 +34,6 @@ export const api = {
       body: JSON.stringify({ reason }),
     }),
   returnItem: (id) => request(`/api/borrow-requests/${id}/return`, { method: "POST" }),
+  confirmReturn: (id) => request(`/api/borrow-requests/${id}/confirm-return`, { method: "POST" }),
+  overdue: () => request("/api/borrow-requests/overdue"),
 };
