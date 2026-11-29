@@ -45,8 +45,8 @@ Every `<…>` placeholder must be replaced with real, verified evidence or left 
 Embed [uat-handoff.md](uat-handoff.md) in full: release, scope, account labels, setup/cleanup, UI
 label table, cases UAT-01..UAT-06.
 
-- A-01 Handoff delivered to `<PARTNER>` on `<DATE/TIME>` via `<CHANNEL>` (screenshot of the message, credentials redacted).
-- A-02 Credentials sent privately on `<DATE/TIME>` (screenshot with passwords hidden).
+- A-01 Handoff: [uat-handoff.md](uat-handoff.md) (on branch `docs/17-lab6-uat-handoff`, first committed 2026-11-21, revised 2026-11-25) shared with ยอดนักบิด in the team LINE chat. `<Screenshot of the message that shared the handoff link still to add>`.
+- A-02 Credentials for ACC-B1, ACC-C1 and ACC-B2 sent privately in the LINE chat at 16:20 (read 16:20), before the partner's 2026-11-26 run. Screenshot with the passwords blacked out: `evidence/A-02-credentials-and-partner-handoff-REDACTED.jpg` (the same image also shows ยอดนักบิด's handoff to us at 17:19 and their first-run summary at 19:50).
 
 Category coverage:
 
@@ -92,7 +92,7 @@ None. No failures were observed in UAT-01..06 on `sdb3eb069-00002-mct`, so no is
 ### C.2 Received findings on our app
 
 Partner's first-run summary (received in chat from ยอดนักบิด, revision `inventory-borrowing-00006-t9c`).
-Their own PDF holds their detailed evidence. C-01: the full message text is in
+Their own PDF holds their detailed evidence. C-01: chat screenshot `evidence/C-01-D-01-partner-report-and-our-reply-chat.jpg` (their report, 2026-11-29 09:28, and our reply with Part B results); full text in
 [evidence/C-01-partner-defect-report.md](evidence/C-01-partner-defect-report.md) (tested 2026-11-26 18:27-18:59 ICT
 on `00006-t9c`). For the PDF, add a screenshot of the chat message next to it.
 
@@ -179,7 +179,7 @@ clearly separated from the accepted release.
 | Conditions / limitations | None. UAT-01..06 PASS (first run on `00006-t9c` 2026-11-26, retest on `00007-kxx`); DEF-OUT-01 (#20) fixed and retested |
 | Testers | Pimchaya Suprateravarnit (67070505223) & Suphattra Kongsiriphat (67070505228), ยอดนักบิด (sec131), pair testing |
 | Date | 2026-11-29, 15:32-15:33 ICT (first run 2026-11-26 18:27-18:59 ICT) |
-| Evidence | D-02 `evidence/D-02-partner-retest-acceptance.md` (full message); C-01 for the first run. Add a screenshot of the chat message in the PDF |
+| Evidence | D-02 `evidence/D-02-partner-retest-acceptance.md` (full message); C-01 for the first run. Chat screenshot: `evidence/D-02-B-07-our-retest-and-partner-acceptance-chat.jpg` (our UAT-05 retest and decision read 16:49, their acceptance 16:56). Issue #20 screenshots C-02, D-03 |
 
 ### D.partner Our decision on ยอดนักบิด's Sprint 1 release (we are the UAT Team)
 
@@ -197,9 +197,9 @@ clearly separated from the accepted release.
 
 | Member | Product Team work | UAT Team work |
 |---|---|---|
-| Natsumi Takagi | `<…>` | `<…>` |
-| Ploychanok Imsuwan | `<…>` | `<…>` |
-| Pair work | `<…>` | `<…>` |
+| Natsumi Takagi | Lab 5 GCP deployment and CI/CD pipeline that every Lab 6 release went through; reviewed and approved fix PR #21 (re-ran RED/GREEN locally) and release PR #22 | UAT-05 steps 4-5 retest on the partner's redeployed revision (pair, B-07) |
+| Ploychanok Imsuwan | Lab 6 lead: UAT handoff and cases UAT-01..06, test accounts, triage of Issue #20, RED test and fix (PR #21), release PR #22 and deployment to `00007-kxx`, partner communication | Part B run of the partner's UAT-01..06 (AI-assisted script, B-01..B-06); UAT-05 retest (pair, B-07) |
+| Pair work | Natsumi reviewed every Lab 6 PR written by Ploychanok | UAT-05 persistence retest and the final acceptance decision on ยอดนักบิด's app |
 
 ## AI-use declaration
 
