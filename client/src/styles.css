@@ -125,6 +125,10 @@ textarea { resize: vertical; }
 .data-table th, .data-table td { padding: 10px 8px; border-bottom: 1px solid var(--line); text-align: left; }
 .data-table th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
 .table-scroll { overflow-x: auto; }
+/* Sprint 3: F-09 search */
+.search-box { display: block; margin-bottom: 16px; }
+.search-box input { width: 100%; max-width: 420px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .rejection { color: var(--danger) !important; }
 .empty-state { padding: 54px; border: 1px dashed #cdd5d0; border-radius: 14px; text-align: center; color: var(--muted); }
 .empty-state span { font-size: 32px; }

@@ -32,6 +32,8 @@ def main():
     assert status == 200 and health["status"] == "ok"
     status, ready = fetch(opener, url, "/api/ready")
     assert status == 200 and ready["db"] == "connected"
+    status, version = fetch(opener, url, "/api/version")
+    print(f"INFO deployed commit {version.get('commit')} revision {version.get('revision')}")
 
     with opener.open(url, timeout=20) as response:
         html = response.read().decode("utf-8")
