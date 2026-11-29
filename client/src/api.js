@@ -21,7 +21,8 @@ export const api = {
   login: (email, password) =>
     request("/api/auth/login", { method: "POST", body: JSON.stringify({ email, password }) }),
   logout: () => request("/api/auth/logout", { method: "POST" }),
-  items: () => request("/api/items"),
+  items: (q = "") => request(q.trim() ? `/api/items?q=${encodeURIComponent(q.trim())}` : "/api/items"),
+  utilization: () => request("/api/reports/utilization"),
   createItem: (input) =>
     request("/api/items", { method: "POST", body: JSON.stringify(input) }),
   requests: () => request("/api/borrow-requests"),

@@ -226,27 +226,58 @@ function AddItemForm({ onSubmit, busy }) {
   );
 }
 
+function UtilizationReport({ report }) {
+  if (!report) return null;
+  return (
+    <section className="section-block" aria-labelledby="report-title">
+      <div className="section-heading">
+        <div><p className="eyebrow">รายงาน</p><h2 id="report-title">การใช้งานอุปกรณ์</h2></div>
+        <span className="count-pill">ยืมอยู่ {report.totals.onLoanQuantity} / {report.totals.totalQuantity} ชิ้น</span>
+      </div>
+      <div className="table-scroll"><table className="data-table">
+        <thead><tr><th>อุปกรณ์</th><th>ทั้งหมด</th><th>ว่าง</th><th>ยืมอยู่</th><th>รออนุมัติ</th><th>รอยืนยันคืน</th><th>เกินกำหนด</th></tr></thead>
+        <tbody>
+          {report.items.map((row) => (
+            <tr key={row.itemId}>
+              <td>{row.name}{!row.consistent && <span className="status status--overdue"> ตัวเลขไม่ตรง</span>}</td>
+              <td>{row.totalQuantity}</td><td>{row.availableQuantity}</td><td>{row.onLoanQuantity}</td>
+              <td>{row.requests.PENDING}</td><td>{row.requests.RETURN_REQUESTED}</td><td>{row.overdueCount}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table></div>
+    </section>
+  );
+}
+
 function Dashboard({ user, onLogout, setNotice }) {
   const [items, setItems] = useState([]);
   const [requests, setRequests] = useState([]);
   const [overdue, setOverdue] = useState([]);
+  const [report, setReport] = useState(null);
+  const [query, setQuery] = useState("");
   const [busy, setBusy] = useState(false);
   const [borrowItem, setBorrowItem] = useState(null);
 
   const load = useCallback(async () => {
-    const [itemResult, requestResult, overdueResult] = await Promise.all([
-      api.items(),
+    const custodian = user.role === "CUSTODIAN";
+    const [itemResult, requestResult, overdueResult, reportResult] = await Promise.all([
+      api.items(query),
       api.requests(),
-      user.role === "CUSTODIAN" ? api.overdue() : Promise.resolve(null),
+      custodian ? api.overdue() : Promise.resolve(null),
+      custodian ? api.utilization() : Promise.resolve(null),
     ]);
     setItems(itemResult.items);
+    setReport(reportResult);
     setRequests(requestResult.requests);
     setOverdue(overdueResult ? overdueResult.requests : requestResult.requests.filter((request) => request.overdue));
-  }, [user.role]);
+  }, [user.role, query]);
 
   useEffect(() => {
-    load().catch((error) => setNotice({ kind: "error", message: error.message }));
-  }, [load, setNotice]);
+    // Sprint 3 F-09: debounce search typing; first load runs immediately.
+    const timer = setTimeout(() => load().catch((error) => setNotice({ kind: "error", message: error.message })), query ? 300 : 0);
+    return () => clearTimeout(timer);
+  }, [load, setNotice, query]);
 
   const run = async (action, successMessage) => {
     setBusy(true);
@@ -317,6 +348,8 @@ function Dashboard({ user, onLogout, setNotice }) {
           </section>
         )}
 
+        {user.role === "CUSTODIAN" && <UtilizationReport report={report} />}
+
         {user.role === "CUSTODIAN" && <AddItemForm busy={busy} onSubmit={(input) => run(() => api.createItem(input), "เพิ่มอุปกรณ์แล้ว")} />}
 
         <section className="section-block">
@@ -324,6 +357,11 @@ function Dashboard({ user, onLogout, setNotice }) {
             <div><p className="eyebrow">รายการล่าสุด</p><h2>{user.role === "BORROWER" ? "อุปกรณ์ในคลัง" : "สถานะคลัง"}</h2></div>
             <span className="count-pill">{items.length} รายการ</span>
           </div>
+          <label className="search-box">
+            <span className="sr-only">ค้นหาอุปกรณ์</span>
+            <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} maxLength={100} placeholder="ค้นหาชื่อหรือรายละเอียดอุปกรณ์…" />
+          </label>
+          {items.length === 0 && query && <div className="empty-state"><span>⌕</span><h3>ไม่พบอุปกรณ์</h3><p>ลองใช้คำค้นอื่น</p></div>}
           <div className="item-grid">
             {items.map((item) => <ItemCard key={item.id} item={item} onBorrow={user.role === "BORROWER" ? setBorrowItem : null} />)}
           </div>
@@ -352,7 +390,7 @@ function Dashboard({ user, onLogout, setNotice }) {
       </main>
       <footer>
         <span>BorrowBox · Inventory & Borrowing System</span>
-        <span className="release-badge">CPE 334 · Sprint 2 release</span>
+        <span className="release-badge">CPE 334 · Sprint 2 + Sprint 3 progress</span>
       </footer>
 
       <BorrowDialog

@@ -13,6 +13,7 @@ import {
   SESSION_COOKIE,
 } from "./auth.js";
 import { createBorrowService } from "./borrowService.js";
+import { buildUtilizationReport } from "./domain/reports.js";
 import { AppError } from "./errors.js";
 
 const loginSchema = z.object({
@@ -31,6 +32,8 @@ const requestSchema = z.object({
   // Sprint 2 F-07 (BR-09): format here; the today..today+14 window is a domain rule in the service.
   dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Due date must use YYYY-MM-DD."),
 });
+// Sprint 3 F-09 (FR-10): optional catalogue search text.
+const itemQuerySchema = z.object({ q: z.string().trim().max(100).optional() });
 const rejectionSchema = z.object({ reason: z.string().trim().min(3).max(500) });
 
 const parse = (schema, body) => {
@@ -81,9 +84,23 @@ export const createApp = (db, { now } = {}) => {
 
   app.get("/api/auth/me", authenticated, (req, res) => res.json({ user: req.user }));
 
-  app.get("/api/items", authenticated, async (_req, res) => {
-    const items = await db.item.findMany({ where: { active: true }, orderBy: { name: "asc" } });
+  app.get("/api/items", authenticated, async (req, res) => {
+    const { q } = parse(itemQuerySchema, req.query);
+    const search = q
+      ? { OR: [{ name: { contains: q, mode: "insensitive" } }, { description: { contains: q, mode: "insensitive" } }] }
+      : {};
+    const items = await db.item.findMany({ where: { active: true, ...search }, orderBy: { name: "asc" } });
     res.json({ items });
+  });
+
+  // Sprint 3 F-09 (FR-11, BR-13): Custodian-only utilization report.
+  app.get("/api/reports/utilization", authenticated, requireRole("CUSTODIAN"), async (_req, res) => {
+    const items = await db.item.findMany({ where: { active: true }, orderBy: { name: "asc" } });
+    const requests = await db.borrowRequest.findMany({
+      where: { itemId: { in: items.map((item) => item.id) } },
+      select: { itemId: true, status: true, quantity: true, dueAt: true },
+    });
+    res.json(buildUtilizationReport(items, requests, now ? now() : new Date()));
   });
   app.post("/api/items", authenticated, requireRole("CUSTODIAN"), async (req, res) => {
     const input = parse(itemSchema, req.body);
