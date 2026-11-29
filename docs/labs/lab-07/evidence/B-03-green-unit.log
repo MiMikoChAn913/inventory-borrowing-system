@@ -1,0 +1,26 @@
+# B-03 GREEN - unit suite after implementation
+# Command (in server/): node --test tests/unit/*.test.js   | Node v24.14.0
+# Code under test: 714caa9 (implementation)
+# Run at: 2026-11-29 20:08:19 ICT
+✔ AC-BR-01: positive quantity within available stock is accepted (3.0404ms)
+✔ AC-BR-02: quantity must be a positive whole number (3.1747ms)
+✔ AC-BR-03: request greater than available stock is rejected (4.0529ms)
+✔ AC-BR-04: only pending requests can be reviewed (0.88ms)
+✔ AC-BR-05: only approved requests can be returned (0.5604ms)
+✔ AC-AUTH-03: borrower cannot return another borrower's request (0.3432ms)
+✔ BR-05 #20: non-owner returning another borrower's RETURNED request gets 403 and nothing changes (5.7086ms)
+✔ BR-05 #20: non-owner returning another borrower's PENDING request gets 403 and nothing changes (0.7524ms)
+✔ BR-05 #20: non-owner returning another borrower's REJECTED request gets 403 and nothing changes (0.4547ms)
+✔ AC-BR-05 #20: owner still gets 409 for a request that is not APPROVED (0.9554ms)
+✔ TEST-L7-U01 / AC-L7-01: stock 10, quantity 3 is accepted (upper boundary) (5.0464ms)
+✔ TEST-L7-U01 / AC-L7-02: stock 10, quantity 4 is rejected with BAD_REQUEST and nothing is stored (1.4092ms)
+✔ TEST-L7-U02 / AC-L7-03: stock 2, quantity 3 is still a CONFLICT and nothing is stored (0.4184ms)
+✔ TEST-L7-U03 / AC-L7-04: approval availability check does not apply the creation cap (0.4702ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 518.9459

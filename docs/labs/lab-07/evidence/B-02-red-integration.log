@@ -1,0 +1,38 @@
+# B-02 RED - API/PostgreSQL integration suite on pre-change application code
+# Command (in server/): node --test --test-concurrency=1 tests/integration/*.test.js   | Node v24.14.0, PostgreSQL 16-alpine (local Docker, synthetic users), prisma migrate deploy
+# Code under test: commit 9831547 (RED tests; server/src identical to main 7a737a4)
+# Run at: 2026-11-29 19:41:45 ICT
+[dotenv@17.2.3] injecting env (0) from ..\.env -- tip: ⚙️  override existing env vars with { override: true }
+✔ AC-AUTH-01: protected endpoint rejects unauthenticated request (364.9378ms)
+✔ AC-AUTH-02: invalid password is rejected and valid users receive sessions (274.3948ms)
+✔ AC-AUTH-03: borrower cannot perform custodian operation (42.779ms)
+✔ AC-BR-01/04/05: request, approval and return persist through the API and database (341.8518ms)
+✔ AC-BR-03: approval rejects unavailable quantity without changing stock (113.6961ms)
+✖ TEST-L7-I01 / AC-L7-01..03: new request accepts 3, rejects 4 with 400, keeps 409 for low stock (113.2383ms)
+✔ TEST-L7-I02 / AC-L7-04: a stored pre-v1.1 request for 4 units can still be approved and returned (191.604ms)
+✔ TEST-L7-I03 / AC-L7-05: guards still run first for quantity 4 (custodian 403, no session 401) (52.6486ms)
+✔ AC-AUTH-04: logout invalidates the stored session (51.4057ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 8
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5872.2428
+
+✖ failing tests:
+
+test at tests\integration\api.test.js:162:1
+✖ TEST-L7-I01 / AC-L7-01..03: new request accepts 3, rejects 4 with 400, keeps 409 for low stock (113.2383ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  201 !== 400
+  
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 201,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

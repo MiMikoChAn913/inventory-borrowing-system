@@ -1,0 +1,23 @@
+# B-04 GREEN - API/PostgreSQL integration suite after implementation
+# Command (in server/): node --test --test-concurrency=1 tests/integration/*.test.js   | Node v24.14.0, PostgreSQL 16-alpine (local Docker, synthetic users)
+# Code under test: 714caa9 (implementation)
+# Run at: 2026-11-29 20:08:19 ICT
+[dotenv@17.2.3] injecting env (0) from ..\.env -- tip: ⚙️  specify custom .env file path with { path: '/custom/path/.env' }
+✔ AC-AUTH-01: protected endpoint rejects unauthenticated request (284.7891ms)
+✔ AC-AUTH-02: invalid password is rejected and valid users receive sessions (167.9529ms)
+✔ AC-AUTH-03: borrower cannot perform custodian operation (26.4845ms)
+✔ AC-BR-01/04/05: request, approval and return persist through the API and database (252.6309ms)
+✔ AC-BR-03: approval rejects unavailable quantity without changing stock (84.9877ms)
+✔ TEST-L7-I01 / AC-L7-01..03: new request accepts 3, rejects 4 with 400, keeps 409 for low stock (114.3332ms)
+✔ TEST-L7-I02 / AC-L7-04: a stored pre-v1.1 request for 4 units can still be approved and returned (143.967ms)
+✔ TEST-L7-I03 / AC-L7-05: guards still run first for quantity 4 (custodian 403, no session 401) (51.5443ms)
+✔ TEST-L7-I04 / AC-L7-05: custodian can still add inventory of 10 units through the API (cap is not on inventory) (35.1011ms)
+✔ AC-AUTH-04: logout invalidates the stored session (31.9749ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3243.943

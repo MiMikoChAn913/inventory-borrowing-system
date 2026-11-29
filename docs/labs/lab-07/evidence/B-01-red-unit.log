@@ -1,0 +1,41 @@
+# B-01 RED - unit suite on pre-change application code
+# Command (in server/): node --test tests/unit/*.test.js   | Node v24.14.0
+# Code under test: application code unchanged from accepted main 7a737a4 (tree = staging de4ff93); branch feat/23-request-cap-3 at contract commit 444d7eb + RED tests
+# Run at: 2026-11-29 19:36:57 ICT (shell printed UTC 12:36:57)
+✔ AC-BR-01: positive quantity within available stock is accepted (5.3075ms)
+✔ AC-BR-02: quantity must be a positive whole number (2.9095ms)
+✔ AC-BR-03: request greater than available stock is rejected (2.7914ms)
+✔ AC-BR-04: only pending requests can be reviewed (0.9047ms)
+✔ AC-BR-05: only approved requests can be returned (0.9221ms)
+✔ AC-AUTH-03: borrower cannot return another borrower's request (0.5671ms)
+✔ BR-05 #20: non-owner returning another borrower's RETURNED request gets 403 and nothing changes (5.8896ms)
+✔ BR-05 #20: non-owner returning another borrower's PENDING request gets 403 and nothing changes (1.0175ms)
+✔ BR-05 #20: non-owner returning another borrower's REJECTED request gets 403 and nothing changes (0.7316ms)
+✔ AC-BR-05 #20: owner still gets 409 for a request that is not APPROVED (1.3206ms)
+✔ TEST-L7-U01 / AC-L7-01: stock 10, quantity 3 is accepted (upper boundary) (5.5113ms)
+✖ TEST-L7-U01 / AC-L7-02: stock 10, quantity 4 is rejected with BAD_REQUEST and nothing is stored (3.5371ms)
+✔ TEST-L7-U02 / AC-L7-03: stock 2, quantity 3 is still a CONFLICT and nothing is stored (2.0309ms)
+✔ TEST-L7-U03 / AC-L7-04: approval availability check does not apply the creation cap (0.7178ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 13
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 657.7651
+
+✖ failing tests:
+
+test at tests\unit\requestCap.test.js:35:1
+✖ TEST-L7-U01 / AC-L7-02: stock 10, quantity 4 is rejected with BAD_REQUEST and nothing is stored (3.5371ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at async TestContext.<anonymous> (file:///C:/Users/poww/Documents/Ploy%20Study/team-inventory-borrowing/server/tests/unit/requestCap.test.js:37:3)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'rejects',
+    diff: 'simple'
+  }
