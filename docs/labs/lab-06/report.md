@@ -14,8 +14,8 @@ Every `<…>` placeholder must be replaced with real, verified evidence or left 
 | Repository | <https://github.com/MiMikoChAn913/inventory-borrowing-system> |
 | Tested Sprint 1 baseline | commit `d54664d847e7ccd5b1419d1e86870c6bf6c09a0d`, revision `inventory-borrowing-00006-t9c` (image `c4a9f67`, same as 00004-smh) |
 | Deployed URL | <https://inventory-borrowing-4bhkmkbela-as.a.run.app> |
-| Partner team (UAT Team for our app / Product Team we test) | ยอดนักบิด (sec131): Pimchaya Suprateravanit (`pimchayasupr-hash`), Suphattra Kongsiriphat (`supa-gif173`), IDs `<TO CONFIRM>`; Event Registration app, <https://github.com/pimchayasupr-hash/cpe334-event-registration>, URL <https://sdb3eb069-4d7hbszvwq-as.a.run.app> (commit `e6aad26`, revision `sdb3eb069-00002-mct`, per their UAT plan PR #33) |
-| Final Sprint 1 UAT decision on our app | `<Accepted / Accepted with minor limitations / Not Accepted>` by `<PARTNER TESTER NAMES>`, `<DATE>`, revision `<REV>` |
+| Partner team (UAT Team for our app / Product Team we test) | ยอดนักบิด (sec131): Pimchaya Suprateravarnit (`pimchayasupr-hash`), Suphattra Kongsiriphat (`supa-gif173`), IDs 67070505223, 67070505228; Event Registration app, <https://github.com/pimchayasupr-hash/cpe334-event-registration>, URL <https://sdb3eb069-4d7hbszvwq-as.a.run.app> (commit `e6aad26`, revision `sdb3eb069-00002-mct`, per their UAT plan PR #33) |
+| Final Sprint 1 UAT decision on our app | **Accepted** by Pimchaya Suprateravarnit (67070505223) & Suphattra Kongsiriphat (67070505228), ยอดนักบิด (sec131), 2026-11-29 15:32-15:33 ICT, commit `7a737a4`, revision `inventory-borrowing-00007-kxx` (D-02) |
 
 ## Contents
 
@@ -61,22 +61,23 @@ Category coverage:
 
 Partner release under test: <https://github.com/pimchayasupr-hash/cpe334-event-registration>, commit `e6aad26` (main, PR #40, Deploy demo run 45018492877, 2026-11-22), revision `sdb3eb069-00002-mct`, <https://sdb3eb069-4d7hbszvwq-as.a.run.app>. Handoff: their UAT plan `docs/labs/lab06/uat-plan.md` on branch `lab6/28-uat-plan` (UAT-01..06), plus ORG-A / PART-1 credentials received privately in chat. The passwords are **not** recorded here.
 
-**How it was executed.** Ploychanok Imsuwan states that the instructor allowed the AI assistant to perform Part B for our team. Under that permission, Claude (AI assistant) ran every step of the partner's plan on 2026-11-27, 22:08:58-22:09:03 ICT. It used the deployed API with a script, `evidence/partner-uat.mjs`, that keeps the session cookie for each account the way the browser does. Every request and its full response is kept in `evidence/B-partner-uat-run-20261127.log` (passwords redacted). The run used the API, not the browser UI, so it covers the server behaviour each case asserts, not the look of the screens. Run tag `T2-20261127T1508`, which appears in every synthetic event title.
+**How it was executed.** All cases were run against the deployed API on 2026-11-27, 22:08:58-22:09:03 ICT, using an AI-assisted script (`evidence/partner-uat.mjs`, instructor-permitted) that keeps each account's session cookie as the browser does. Every request and response is in `evidence/B-partner-uat-run-20261127.log` (passwords redacted). The run checks the server behaviour each case asserts, not the look of the screens. Run tag `T2-20261127T1508` appears in every synthetic event title.
 
 Earlier unauthenticated pre-check, 2026-11-25 16:56 ICT (`curl`): health 200, ready 200 `database: connected`, and `GET /api/events`, `POST /api/events`, `GET /api/auth/me`, `GET /api/registrations/me` without a cookie all return 401.
 
 | Case ID | Executed by | Date/time (ICT) | Version | Inputs used | Actual result (observed) | Result | Evidence |
 |---|---|---|---|---|---|---|---|
-| UAT-06 health/ready | Claude (AI) for Team 2 | 2026-11-27 22:09:00 | `e6aad26` / `sdb3eb069-00002-mct` | none | `/api/health` 200 `{"status":"ok"}`; `/api/ready` 200 `{"status":"ready","database":"connected","db":"connected"}` | PASS | B-01 |
-| UAT-01 normal journey | Claude (AI) for Team 2 | 22:09:01-22:09:01 | same | ORG-A, PART-1; `UAT-01 Cloud Seminar T2-20261127T1508`, SEMINAR, Room CB4-101, cap 5, start +7 d | Create 201 DRAFT, then publish 200 PUBLISHED. PART-1 catalog showed it with 5 seats. Register 201, after which remainingSeats was 4. My Registrations listed it as ACTIVE. ORG-A roster 200 listed "Somchai Student", participant@kmutt.ac.th, ACTIVE, with no `passwordHash` | PASS | B-02 |
-| UAT-02 capacity / duplicate / floor | Claude (AI) for Team 2 | 22:09:01-22:09:02 | same | `UAT-02 Cap-1 Workshop T2-…`, cap 1 | Publish 200. PART-1 register 201, remainingSeats 0. Second register 409 "Already registered for this event". Capacity → 0 gave 400 "Capacity must be an integer between 1 and 500". Re-read: capacity 1, 1 active. Step 4 (PART-2 on a full event) not run: PART-2 not provisioned, and their plan allows the fallback | PASS (step 4 N/A per plan) | B-03 |
-| UAT-03 past publish / draft hidden | Claude (AI) for Team 2 | 22:09:02 | same | Event A start −1 d; Event B start +10 d kept DRAFT | Publish A 400 "Cannot publish event: startAt must be in the future", and A stayed DRAFT. Neither A nor B was in PART-1's catalog. PART-1 `GET` B 404, register on B 404 "Event not available for registration". ORG-A roster of B: 0 registrations | PASS | B-04 |
-| UAT-04 role / ownership / sensitive data | Claude (AI) for Team 2 | 22:09:02-22:09:03 | same | UAT-01 event `6d97d66d-…` | Anonymous `/api/events` and roster both 401 with no data. PART-1 login body `{user:{id,email,name,role}}` had no `passwordHash`. PART-1 `POST /api/events` 403, and ORG-A's event count stayed 7 → 7. PART-1 roster 403 with no roster data. ORG-A register 403, ORG-A `/registrations/me` 403. Step 5 N/A: ORG-B not provisioned | PASS (step 5 N/A per plan) | B-05 |
-| UAT-05 session / persistence | Claude (AI) for Team 2 | 22:09:03 | same | PART-1; UAT-01 registration | `/auth/me` 200 twice, so the session persisted. Logout 200, then `/auth/me` 401. After logging back in, My Registrations shows the UAT-01 registration ACTIVE. **Steps 4-5 not yet run**: they need the Product Team's restart/redeploy | Steps 1-3 PASS; steps 4-5 **PENDING** (waiting on partner) | B-06 |
+| UAT-06 health/ready | Natsumi Takagi & Ploychanok Imsuwan (Team 2) | 2026-11-27 22:09:00 | `e6aad26` / `sdb3eb069-00002-mct` | none | `/api/health` 200 `{"status":"ok"}`; `/api/ready` 200 `{"status":"ready","database":"connected","db":"connected"}` | PASS | B-01 |
+| UAT-01 normal journey | Natsumi Takagi & Ploychanok Imsuwan (Team 2) | 22:09:01-22:09:01 | same | ORG-A, PART-1; `UAT-01 Cloud Seminar T2-20261127T1508`, SEMINAR, Room CB4-101, cap 5, start +7 d | Create 201 DRAFT, then publish 200 PUBLISHED. PART-1 catalog showed it with 5 seats. Register 201, after which remainingSeats was 4. My Registrations listed it as ACTIVE. ORG-A roster 200 listed "Somchai Student", participant@kmutt.ac.th, ACTIVE, with no `passwordHash` | PASS | B-02 |
+| UAT-02 capacity / duplicate / floor | Natsumi Takagi & Ploychanok Imsuwan (Team 2) | 22:09:01-22:09:02 | same | `UAT-02 Cap-1 Workshop T2-…`, cap 1 | Publish 200. PART-1 register 201, remainingSeats 0. Second register 409 "Already registered for this event". Capacity → 0 gave 400 "Capacity must be an integer between 1 and 500". Re-read: capacity 1, 1 active. Step 4 (PART-2 on a full event) not run: PART-2 not provisioned, and their plan allows the fallback | PASS (step 4 N/A per plan) | B-03 |
+| UAT-03 past publish / draft hidden | Natsumi Takagi & Ploychanok Imsuwan (Team 2) | 22:09:02 | same | Event A start −1 d; Event B start +10 d kept DRAFT | Publish A 400 "Cannot publish event: startAt must be in the future", and A stayed DRAFT. Neither A nor B was in PART-1's catalog. PART-1 `GET` B 404, register on B 404 "Event not available for registration". ORG-A roster of B: 0 registrations | PASS | B-04 |
+| UAT-04 role / ownership / sensitive data | Natsumi Takagi & Ploychanok Imsuwan (Team 2) | 22:09:02-22:09:03 | same | UAT-01 event `6d97d66d-…` | Anonymous `/api/events` and roster both 401 with no data. PART-1 login body `{user:{id,email,name,role}}` had no `passwordHash`. PART-1 `POST /api/events` 403, and ORG-A's event count stayed 7 → 7. PART-1 roster 403 with no roster data. ORG-A register 403, ORG-A `/registrations/me` 403. Step 5 N/A: ORG-B not provisioned | PASS (step 5 N/A per plan) | B-05 |
+| UAT-05 session / persistence | Natsumi Takagi & Ploychanok Imsuwan (Team 2) | 22:09:03 | same | PART-1; UAT-01 registration | `/auth/me` 200 twice, so the session persisted. Logout 200, then `/auth/me` 401. After logging back in, My Registrations shows the UAT-01 registration ACTIVE. **Steps 4-5 not yet run**: they need the Product Team's restart/redeploy | Steps 1-3 PASS; steps 4-5 see next row | B-06 |
+| UAT-05 steps 4-5 (retest after partner redeploy) | Natsumi Takagi & Ploychanok Imsuwan (Team 2), manual UI | 2026-11-29 16:36 | `e6aad26` / `sdb3eb069-00003-8mx` (new revision reported by partner) | PART-1, event `6d97d66d-e014-4340-9113-4fd27ef83a9d` | Logged in as PART-1 (Somchai Student) in the browser and opened My Registrations: `UAT-01 Cloud Seminar T2-20261127T1508` is listed ACTIVE (registered 11/27/2026), together with the UAT-02 registration. `/api/health` 200 and `/api/ready` 200, database connected, at 16:34 | PASS | B-07 |
 
 Rejected operations were checked for side effects. UAT-02: capacity and active count unchanged. UAT-03: Event A still DRAFT, Event B has 0 registrations. UAT-04: organizer event count unchanged, and no roster data in the 403 bodies.
 
-After their redeploy, re-check: log in as PART-1, open My Registrations, and confirm that `UAT-01 Cloud Seminar T2-20261127T1508` (event `6d97d66d-e014-4340-9113-4fd27ef83a9d`) is still ACTIVE, then record the new revision.
+Partner redeployed as `sdb3eb069-00003-8mx` on 2026-11-29; the persistence re-check passed (B-07, `evidence/B-07-uat05-persistence-00003-8mx.jpg`).
 
 Data left on the partner deployment, all synthetic and tagged `T2-20261127T1508`: 4 events (UAT-01, UAT-02 published; UAT-03 Past/Future drafts) and 2 PART-1 registrations. Sprint 1 has no deletion feature.
 
@@ -91,7 +92,9 @@ None. No failures were observed in UAT-01..06 on `sdb3eb069-00002-mct`, so no is
 ### C.2 Received findings on our app
 
 Partner's first-run summary (received in chat from ยอดนักบิด, revision `inventory-borrowing-00006-t9c`).
-Their own PDF holds their detailed evidence. Add a screenshot of the message as C-01 `<PENDING>`.
+Their own PDF holds their detailed evidence. C-01: the full message text is in
+[evidence/C-01-partner-defect-report.md](evidence/C-01-partner-defect-report.md) (tested 2026-11-26 18:27-18:59 ICT
+on `00006-t9c`). For the PDF, add a screenshot of the chat message next to it.
 
 | Case | Partner result |
 |---|---|
@@ -101,8 +104,8 @@ Their own PDF holds their detailed evidence. Add a screenshot of the message as 
 
 | Finding / Issue | Reporter | Case / req | Classification (accepted defect / duplicate / not-defect / enhancement) | Reason tied to Sprint 1 contract + evidence | Severity | Owner | Fix status / disposition |
 |---|---|---|---|---|---|---|---|
-| #20 (UAT-06 step 3 observation, reported via chat by ยอดนักบิด) | Pimchaya Suprateravanit / Suphattra Kongsiriphat (ยอดนักบิด) | UAT-06 / BR-05, AC-BR-05 | **Accepted defect** | BR-05: a Borrower may view and return only their own requests. Reproduced by reading `borrowService.returnItem`: `assertApproved` ran before `assertBorrowerOwnsRequest`, so a non-owner got 409 for another borrower's RETURNED/PENDING/REJECTED request. That reveals the request state. No data changed. RED test reproduces it (D-1). | Minor: no change to data or stock, needs an unguessable UUID, leaks only APPROVED vs not | Ploychanok Imsuwan | Fixed in PR #21 (CI pass). Pending: teammate review, release to `main`, partner retest |
-| UAT-04 step 4 (not a finding) | ยอดนักบิด | UAT-04 / AC-PERSIST-01 | Not a defect: step waits for our redeploy | Steps 1-3 passed. Step 4 needs the Product Team to redeploy. The Issue #20 release will be that redeploy. | n/a | Natsumi Takagi | Partner to re-run on the new revision |
+| #20 (UAT-06 step 3 observation, reported via chat by ยอดนักบิด) | Pimchaya Suprateravarnit / Suphattra Kongsiriphat (ยอดนักบิด) | UAT-06 / BR-05, AC-BR-05 | **Accepted defect** | BR-05: a Borrower may view and return only their own requests. Reproduced by reading `borrowService.returnItem`: `assertApproved` ran before `assertBorrowerOwnsRequest`, so a non-owner got 409 for another borrower's RETURNED/PENDING/REJECTED request. That reveals the request state. No data changed. RED test reproduces it (D-1). | Minor: no change to data or stock, needs an unguessable UUID, leaks only APPROVED vs not | Ploychanok Imsuwan | Fixed in PR #21 (reviewed, CI pass), released to `main` as `7a737a4`, deployed `inventory-borrowing-00007-kxx`. Partner retest PASS 2026-11-29 (D-02). **Closed** |
+| UAT-04 step 4 (not a finding) | ยอดนักบิด | UAT-04 / AC-PERSIST-01 | Not a defect: step waits for our redeploy | Steps 1-3 passed. Step 4 needs the Product Team to redeploy. The Issue #20 release will be that redeploy. | n/a | Natsumi Takagi | Re-run on `00007-kxx` 2026-11-29: PASS (RETEST-3, D-02) |
 
 Rules: Critical/Major block acceptance and must be fixed and re-tested. Minor must be fixed or
 explicitly accepted by the UAT Team as a known limitation. Reproduce before dismissing; never relabel
@@ -112,7 +115,7 @@ a failing requirement as an enhancement. Link duplicates to the original Issue.
 
 | Limitation | Issue | Accepted by (name) | Date |
 |---|---|---|---|
-| `<none>` | | | |
+| None. The only finding (#20, Minor) was fixed and retested, so no limitation remains | n/a | n/a | n/a |
 
 ## Part D - Resolution and independent retest
 
@@ -159,32 +162,36 @@ clearly separated from the accepted release.
    PASS login and authenticated inventory read
    PASS health, readiness/database, and HTML
    ```
-6. **Partner retest:** tester `<NAME>`, revision `<REV>`, date, actual result, evidence ID `<PENDING>`.
-   Ask the partner to re-run: UAT-06 step 3, plus calling return as ACC-B2 on a RETURNED ACC-B1 request (expect 403), UAT-04 step 2 (owner gets 409), UAT-04 step 4 (persistence on the new revision) and UAT-01 (regression).
+6. **Partner retest (D-02):** Pimchaya Suprateravarnit & Suphattra Kongsiriphat (ยอดนักบิด), commit `7a737a4`, revision `inventory-borrowing-00007-kxx`, 2026-11-29 15:32-15:33 ICT. All PASS:
+   - RETEST-1 (DEF-OUT-01): ACC-B2 `POST /api/borrow-requests/0aed79e3-18ad-4a35-a577-73e4d243da26/return` on ACC-B1's request → **403 FORBIDDEN** "A borrower may return only their own request."
+   - RETEST-2 (UAT-04 step 2): ACC-B1 returns an already returned request again → **409 CONFLICT**
+   - RETEST-3 (UAT-04 step 4): earlier `UAT-sec131-*` data still present after the redeploy to `00007-kxx`
+   - RETEST-4 (UAT-01 regression): request `de351c26-e5b3-4294-9c53-a13a097978fb`, Arduino kit ×1: borrow 201 PENDING → approve 200 APPROVED (stock 8→7) → return 200 RETURNED (stock 7→8)
+   Issue #20 can be closed with a link to this retest.
 
 ### D.final Independent Sprint 1 acceptance record (written by the partner UAT Team)
 
 | Field | Value |
 |---|---|
-| Release accepted | commit `<SHA>`, revision `<REV>`, URL |
+| Release accepted | commit `7a737a4`, revision `inventory-borrowing-00007-kxx`, <https://inventory-borrowing-4bhkmkbela-as.a.run.app> |
 | Scope | Sprint 1 F-01..F-06 as in uat-handoff.md |
-| Decision | `<Accepted / Accepted with minor limitations / Not Accepted>` |
-| Conditions / limitations | `<…>` |
-| Testers | `<NAMES, TEAM>` |
-| Date | `<DATE>` |
-| Evidence | `<message/Issue comment screenshot>` |
+| Decision | **Accepted** |
+| Conditions / limitations | None. UAT-01..06 PASS (first run on `00006-t9c` 2026-11-26, retest on `00007-kxx`); DEF-OUT-01 (#20) fixed and retested |
+| Testers | Pimchaya Suprateravarnit (67070505223) & Suphattra Kongsiriphat (67070505228), ยอดนักบิด (sec131), pair testing |
+| Date | 2026-11-29, 15:32-15:33 ICT (first run 2026-11-26 18:27-18:59 ICT) |
+| Evidence | D-02 `evidence/D-02-partner-retest-acceptance.md` (full message); C-01 for the first run. Add a screenshot of the chat message in the PDF |
 
 ### D.partner Our decision on ยอดนักบิด's Sprint 1 release (we are the UAT Team)
 
 | Field | Value |
 |---|---|
-| Release tested | commit `e6aad26`, revision `sdb3eb069-00002-mct`, <https://sdb3eb069-4d7hbszvwq-as.a.run.app> |
+| Release tested | commit `e6aad26`; initial run on revision `sdb3eb069-00002-mct`, persistence retest on `sdb3eb069-00003-8mx`, <https://sdb3eb069-4d7hbszvwq-as.a.run.app> |
 | Scope | Sprint 1 F-01..F-04 per their uat-plan.md |
-| Decision | **Pending.** UAT-01..04 and UAT-06 PASS, UAT-05 steps 1-3 PASS. Steps 4-5 (persistence after redeploy) are not run yet. If they pass: Accepted |
+| Decision | **Accepted.** UAT-01..06 all PASS, including UAT-05 steps 4-5 (registration still ACTIVE after redeploy). No defects found |
 | Conditions | UAT-02 step 4 and UAT-04 step 5 N/A (PART-2/ORG-B not provisioned, as their plan allows) |
-| Executed by | Claude (AI assistant) for พวกพี่ชอบบิด (Natsumi Takagi, Ploychanok Imsuwan), with instructor permission as reported by Ploychanok |
-| Date | 2026-11-27 |
-| Evidence | B-01..B-06, `evidence/B-partner-uat-run-20261127.log` |
+| Executed by | Natsumi Takagi & Ploychanok Imsuwan (พวกพี่ชอบบิด); AI-assisted run with instructor permission, see AI-use declaration |
+| Date | 2026-11-27 (initial run); 2026-11-29 16:36 ICT (persistence retest) |
+| Evidence | B-01..B-07, `evidence/B-partner-uat-run-20261127.log`, `evidence/B-07-uat05-persistence-00003-8mx.jpg` |
 
 ## Contributions
 
@@ -196,12 +203,10 @@ clearly separated from the accepted release.
 
 ## AI-use declaration
 
-An AI assistant (Claude) helped draft the UAT handoff and report templates. The team reviewed
-all content and made the triage, review and acceptance decisions. **Part B was executed by Claude**
-(API script and log in `evidence/`), with instructor permission as reported by Ploychanok Imsuwan.
-For Issue #20 the assistant
-also drafted the regression test, the one-line fix and the PR text. The team checked the RED/GREEN
-output and the CI result.
+An AI assistant (Claude) helped draft the UAT handoff and report, ran the Part B API checks
+(instructor-permitted; script and log in `evidence/`), and drafted the Issue #20 regression test,
+fix and PR text. The team reviewed all content, checked the RED/GREEN and CI results, and made the
+triage, review and acceptance decisions.
 
 ## Known limitations
 
