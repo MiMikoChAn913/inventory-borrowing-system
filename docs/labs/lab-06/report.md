@@ -45,7 +45,7 @@ Every `<…>` placeholder must be replaced with real, verified evidence or left 
 Embed [uat-handoff.md](uat-handoff.md) in full: release, scope, account labels, setup/cleanup, UI
 label table, cases UAT-01..UAT-06.
 
-- A-01 Handoff: [uat-handoff.md](uat-handoff.md) (on branch `docs/17-lab6-uat-handoff`, first committed 2026-11-21, revised 2026-11-25) shared with ยอดนักบิด in the team LINE chat. `<Screenshot of the message that shared the handoff link still to add>`.
+- A-01 Handoff sent to ยอดนักบิด in the LINE chat at 16:20 (read 16:20): URL, link to [uat-handoff.md](uat-handoff.md) on branch `docs/17-lab6-uat-handoff`, note that logins follow privately, and a request for their site, plan and ORG-A / PART-1 accounts. Screenshot: `evidence/A-01-handoff-and-credentials-REDACTED.jpg` (passwords blacked out).
 - A-02 Credentials for ACC-B1, ACC-C1 and ACC-B2 sent privately in the LINE chat at 16:20 (read 16:20), before the partner's 2026-11-26 run. Screenshot with the passwords blacked out: `evidence/A-02-credentials-and-partner-handoff-REDACTED.jpg` (the same image also shows ยอดนักบิด's handoff to us at 17:19 and their first-run summary at 19:50).
 
 Category coverage:
