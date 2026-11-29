@@ -1,0 +1,35 @@
+# local candidate commit e3b2cbc (+ uncommitted demo script), PostgreSQL 16 container, synthetic seed accounts
+# Deliverable 2 API demonstration
+# target http://localhost:3100 | started 2026-11-29T13:24:56.156Z | Bangkok today 2026-11-29
+# /api/ready -> 200 {"status":"ready","db":"connected"}
+PASS | S1-AUTH | Borrower | login | expected 200 | actual 200 | role BORROWER
+PASS | S1-AUTH | Custodian | login | expected 200 | actual 200 | role CUSTODIAN
+
+## J1 Sprint 1 continuity + F-08: request -> approve -> return report -> confirm (persistence)
+PASS | AC-INV-02 | Custodian | add item qty 5 | expected 201 | actual 201
+PASS | AC-BR-01/AC-DUE-01 | Borrower | create qty 2 due 2026-12-06 | expected 201 | actual 201 | status PENDING, dueAt 2026-12-06T16:59:59.999Z
+PASS | AC-BR-04 | Custodian | approve | expected 200 | actual 200 | status APPROVED
+PASS | AC-BR-04 | Borrower | stock after approval | expected 3 | actual 3
+PASS | AC-RET-01 | Borrower | report return | expected RETURN_REQUESTED | actual RETURN_REQUESTED | HTTP 200
+PASS | AC-RET-01 | Borrower | stock after report (unchanged) | expected 3 | actual 3
+PASS | AC-RET-04 | Borrower | confirm-return (forbidden role) | expected 403 | actual 403 | code FORBIDDEN
+PASS | AC-RET-02 | Custodian | confirm-return | expected 200 | actual 200 | status RETURNED, confirmedBy Demo Custodian
+PASS | AC-RET-02 | Borrower | stock after confirmation | expected 5 | actual 5
+PASS | AC-RET-03 | Custodian | second confirm (no double restore) | expected 409 | actual 409
+PASS | AC-PERSIST-01 | Borrower (new session) | retrieve saved request | expected RETURNED | actual RETURNED | dueAt 2026-12-06T16:59:59.999Z, returnRequestedAt 2026-11-29T13:24:58.261Z, returnedAt 2026-11-29T13:24:58.324Z, returnedLate false
+
+## J2 F-07 due-date rules and overdue access
+PASS | AC-DUE-01 | Borrower | create due today+14 (2026-12-13) | expected 201 | actual 201 | status PENDING
+PASS | AC-DUE-02 | Borrower | create due today+15 (2026-12-14) | expected 400 | actual 400 | Due date must be within 14 days.
+PASS | AC-DUE-02 | Borrower | create due today-1 (2026-11-28) | expected 400 | actual 400 | Due date cannot be in the past.
+PASS | AC-DUE-04 | Borrower | GET /overdue (forbidden role) | expected 403 | actual 403 | body has requests: false
+PASS | AC-DUE-04 | Custodian | GET /overdue | expected 200 | actual 200 | 0 overdue loan(s)
+PASS | AC-AUTH-01 | Anonymous | GET /overdue | expected 401 | actual 401
+
+## J3 F-09 search and utilization report (Sprint 3 progress)
+PASS | AC-SRCH-01 | Borrower | search upper-case name | expected 1 | actual 1 | HTTP 200
+PASS | AC-SRCH-03 | Borrower | search 101 chars | expected 400 | actual 400
+PASS | AC-RPT-03 | Borrower | GET report (forbidden role) | expected 403 | actual 403
+PASS | AC-RPT-01 | Custodian | report row for demo kit | expected true | actual true | total 5, available 5, onLoan 0, pending 1, returned 1
+
+# finished 2026-11-29T13:24:59.394Z | failures 0
