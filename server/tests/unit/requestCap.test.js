@@ -7,8 +7,7 @@ import { assertAvailableQuantity } from "../../src/domain/borrowRules.js";
 // The database is stubbed so these tests exercise the real service create path only.
 const stubDb = (availableQuantity) => {
   const stored = [];
-  return {
-    stored,
+  const tx = {
     item: {
       findUnique: async () => ({ id: "item-1", active: true, availableQuantity }),
     },
@@ -19,6 +18,7 @@ const stubDb = (availableQuantity) => {
       },
     },
   };
+  return { stored, $transaction: async (fn) => fn(tx) };
 };
 
 const borrower = { id: "borrower-1", role: "BORROWER" };

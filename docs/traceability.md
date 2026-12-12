@@ -1,6 +1,8 @@
-# Part D - Requirements Traceability (v2.1, Deliverable 2 checkpoint 2026-11-29)
+# Part D - Requirements Traceability (v2.2)
 
-Results are from the candidate commit `766f8c4` (branch `feature/28-search-utilization`, contains Sprint 1, Lab 6 #20, Lab 7 #23, Sprint 2 and the Sprint 3 slice), run locally on PostgreSQL 16 on 2026-11-29: unit 29/29 pass, integration 19/19 pass, 0 skipped. CI run IDs and the deployed revision are recorded in the Deliverable 2 report once the release PR is merged and deployed. **"Pass" is used only for executed tests; "Planned" means not yet implemented or not yet run.**
+Deliverable 2 results are from candidate commit `766f8c4` (branch `feature/28-search-utilization`, contains Sprint 1, Lab 6 #20, Lab 7 #23, Sprint 2 and the Sprint 3 slice), run locally on PostgreSQL 16 on 2026-11-29: unit 29/29 pass, integration 19/19 pass, 0 skipped. CI run IDs and the deployed revision are recorded in the Deliverable 2 report once the release PR is merged and deployed. **"Pass" is used only for executed tests; "Planned" means not yet implemented or not yet run.**
+
+Sprint 3 follow-up results for AC-RPT-04 and AC-AUD-01..04 come from the local checkout on 2026-12-12. `pnpm test` passed 29 unit and 28 PostgreSQL 16 integration tests with zero failures or skips. Prisma migrations and `pnpm build` also passed locally.
 
 Files: U = `server/tests/unit/`, I = `server/tests/integration/`.
 
@@ -29,9 +31,9 @@ Files: U = `server/tests/unit/`, I = `server/tests/integration/`.
 | FR-06 v2.0 UI | F-08 | 2 | AC-RET-06 | TEST-S2-M02 manual | `docs/sprints/sprint-2/evidence/manual-ui-checks.md` | Yes | Pass (manual, local) @ 56228db; deployed re-check planned |
 | FR-10 | F-09 Search | 3 | AC-SRCH-01..03 | TEST-S3-I01, I02 | I `sprint3.test.js` TEST-S3-I01, I02 | Yes | Pass @ 766f8c4 (RED @ 2f2c5f2) |
 | FR-11, BR-13 | F-09 Report | 3 | AC-RPT-01..03 | TEST-S3-U01..U04, I03, I04 | U `reports.test.js`; I `sprint3.test.js` TEST-S3-I03, I04 | Yes | Pass @ 766f8c4 |
-| FR-11 (CSV) | F-09 Export | 3 | AC-RPT-04 | TEST-S3-I05 | - | No | **Planned** - uncovered |
-| FR-12, BR-14 | F-10 Audit | 3 | AC-AUD-01, 02, 04 | TEST-S3-I06, I07 | - | No | **Planned** - uncovered |
-| FR-13 | F-10 Audit | 3 | AC-AUD-03 | TEST-S3-I07 | - | No | **Planned** - uncovered |
+| FR-11 (CSV) | F-09 Export | 3 | AC-RPT-04 | TEST-S3-I05 | I `csv.test.js` | Yes | Pass (local PostgreSQL 16) |
+| FR-12, BR-14 | F-10 Audit | 3 | AC-AUD-01, 02, 04 | TEST-S3-I06, I07 | I `audit.test.js` | Yes | Pass (local PostgreSQL 16) |
+| FR-13 | F-10 Audit | 3 | AC-AUD-03 | TEST-S3-I07 | I `audit.test.js` | Yes | Pass (local PostgreSQL 16) |
 
 ## Non-functional requirements
 
@@ -43,15 +45,13 @@ Files: U = `server/tests/unit/`, I = `server/tests/integration/`.
 | NFR-04 Availability | `/api/health`, `/api/ready` | 1 | AC-OPS-01 | `deploy/smoke_test.py` | Pass on Lab 7 deploy; candidate **planned** |
 | NFR-05 Usability | React UI 320 px..desktop | 1-3 | Responsive inspection; tables in `.table-scroll` | Manual | **Planned** for candidate (TEST-S3-M02) |
 | NFR-06 Delivery safety | Required CI check | 1-3 | AC-CI-01 | PR #30 check `test-and-docker` | Pass |
-| NFR-07 Release hardening | Audit, smoke, UAT re-test | 3 | AC-HARD-01 | - | **Planned** - uncovered |
+| NFR-07 Release hardening | Audit, smoke, UAT re-test | 3 | AC-HARD-01 | Production dependency audit, local Chrome 320 px and seeded two-role HTTP smoke | Pass locally. Deployed smoke and independent UAT remain pending. |
 
 ## Coverage gaps (explicit)
 
 | Gap | Planned verification | Owner | Target |
 |---|---|---|---|
-| AC-RPT-04 CSV export | TEST-S3-I05 | Ploychanok | 2026-12-04 |
-| AC-AUD-01..04 audit history | TEST-S3-I06, I07 | Natsumi | 2026-12-08 |
-| AC-HARD-01 hardening | TEST-S3-M02 | Both | 2026-12-11 |
+| AC-HARD-01 release verification | Deployed smoke and independent UAT re-test | Both | After candidate deployment |
 | Manual UI checks TEST-S2-M01/M02, TEST-S3-M01 | Run on deployed candidate | Ploychanok | after candidate deploy |
 
 ## Change history
@@ -61,3 +61,4 @@ Files: U = `server/tests/unit/`, I = `server/tests/integration/`.
 | 1.0 | 2026-11-10 | Sprint 1 matrix |
 | 1.1 | 2026-11-29 | Lab 7 BR-08 row |
 | 2.0 | 2026-11-29 | Full matrix with sprint, planned/actual test, result and version; Sprint 2/3 rows; FR-06 v1.0 marked superseded |
+| 2.2 | 2026-12-12 | Record CSV export and audit history implementation and local verification |

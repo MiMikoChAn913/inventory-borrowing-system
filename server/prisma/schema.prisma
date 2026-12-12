@@ -31,6 +31,7 @@ model User {
   borrowRequests   BorrowRequest[] @relation("BorrowerRequests")
   reviewedRequests BorrowRequest[] @relation("ReviewerRequests")
   confirmedReturns BorrowRequest[] @relation("ReturnConfirmations")
+  borrowEvents     BorrowEvent[]
 }
 
 model Session {
@@ -78,8 +79,24 @@ model BorrowRequest {
   reviewer        User?        @relation("ReviewerRequests", fields: [reviewerId], references: [id], onDelete: SetNull)
   item            Item         @relation(fields: [itemId], references: [id], onDelete: Restrict)
 
+  events          BorrowEvent[]
+
   @@index([borrowerId])
   @@index([itemId])
   @@index([status])
   @@index([status, dueAt])
+}
+
+model BorrowEvent {
+  id         String         @id @default(uuid())
+  requestId  String
+  actorId    String
+  fromStatus BorrowStatus?
+  toStatus   BorrowStatus
+  createdAt  DateTime       @default(now())
+  sequence   BigInt         @unique @default(autoincrement())
+  request    BorrowRequest  @relation(fields: [requestId], references: [id], onDelete: Restrict)
+  actor      User           @relation(fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@index([requestId, createdAt, sequence])
 }

@@ -22,6 +22,7 @@ const users = {};
 const DAY = 24 * 60 * 60 * 1000;
 
 before(async () => {
+  await db.borrowEvent.deleteMany();
   await db.borrowRequest.deleteMany();
   await db.session.deleteMany();
   await db.item.deleteMany();
