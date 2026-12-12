@@ -4,6 +4,20 @@ import { isOverdue } from "./dueDates.js";
 export const REQUEST_STATUSES = ["PENDING", "APPROVED", "REJECTED", "RETURN_REQUESTED", "RETURNED"];
 const ON_LOAN_STATUSES = new Set(["APPROVED", "RETURN_REQUESTED"]);
 const emptyCounts = () => Object.fromEntries(REQUEST_STATUSES.map((status) => [status, 0]));
+const CSV_COLUMNS = [
+  "itemId", "name", "totalQuantity", "availableQuantity", "onLoanQuantity", "consistent",
+  ...REQUEST_STATUSES, "overdueCount",
+];
+
+const csvCell = (value) => {
+  const text = String(value);
+  return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+};
+
+const spreadsheetText = (name) => {
+  // Quoting a cell does not stop spreadsheet apps from treating its contents as a formula.
+  return /^[\t\r\n]|^\s*[=+@＝＋－＠-]/u.test(name) ? `'${name}` : name;
+};
 
 export const buildUtilizationReport = (items, requests, now) => {
   const rows = new Map(
@@ -41,4 +55,18 @@ export const buildUtilizationReport = (items, requests, now) => {
   }
 
   return { generatedAt: now, items: [...rows.values()], totals };
+};
+
+export const formatUtilizationCsv = ({ items }) => {
+  const rows = items.map((item) => [
+    item.itemId,
+    spreadsheetText(item.name),
+    item.totalQuantity,
+    item.availableQuantity,
+    item.onLoanQuantity,
+    item.consistent,
+    ...REQUEST_STATUSES.map((status) => item.requests[status]),
+    item.overdueCount,
+  ]);
+  return [CSV_COLUMNS, ...rows].map((row) => row.map(csvCell).join(",")).join("\r\n") + "\r\n";
 };

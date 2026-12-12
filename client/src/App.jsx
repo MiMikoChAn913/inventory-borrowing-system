@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { api } from "./api.js";
 
 const statusLabel = {
@@ -118,7 +118,47 @@ function ItemCard({ item, onBorrow }) {
   );
 }
 
+function RequestHistory({ requestId }) {
+  const [events, setEvents] = useState(null);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    api.requestEvents(requestId, controller.signal)
+      .then((result) => {
+        if (!controller.signal.aborted) setEvents(result.events);
+      })
+      .catch((failure) => {
+        if (!controller.signal.aborted) setError(failure.message);
+      });
+    return () => controller.abort();
+  }, [requestId]);
+
+  if (error) return <p className="action-error" role="alert">เปิดประวัติคำขอไม่ได้: {error}</p>;
+  if (!events) return <p role="status">กำลังโหลดประวัติ…</p>;
+  if (!events.length) return <p role="status">ยังไม่มีประวัติที่บันทึกไว้</p>;
+
+  return (
+    <ol className="request-history__list" aria-label="เหตุการณ์จากเก่าไปใหม่">
+      {events.map((event) => (
+        <li key={event.id}>
+          <span>
+            {event.fromStatus ? `${statusLabel[event.fromStatus]} → ${statusLabel[event.toStatus]}` : `ส่งคำขอ · ${statusLabel[event.toStatus]}`}
+          </span>
+          <small>
+            <time dateTime={event.createdAt}>{formatDate(event.createdAt)}</time>
+            {` · ผู้ดำเนินการ ${event.actorDisplayName ?? event.actorId}`}
+          </small>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 function RequestRow({ request, role, onApprove, onReject, onReturn, onConfirmReturn, busy }) {
+  const [showHistory, setShowHistory] = useState(false);
+  const historyId = useId();
+
   return (
     <article className="request-row">
       <div className="request-row__main">
@@ -150,7 +190,18 @@ function RequestRow({ request, role, onApprove, onReject, onReturn, onConfirmRet
         {role === "CUSTODIAN" && request.status === "RETURN_REQUESTED" && (
           <button className="button button--approve" disabled={busy} onClick={() => onConfirmReturn(request.id)}>ยืนยันรับคืน</button>
         )}
+        <button
+          className="button button--secondary"
+          aria-expanded={showHistory}
+          aria-controls={historyId}
+          onClick={() => setShowHistory((open) => !open)}
+        >
+          {showHistory ? "ปิดประวัติ" : "ดูประวัติ"}
+        </button>
       </div>
+      <section id={historyId} className="request-history" aria-label={`ประวัติคำขอ ${request.item.name}`} hidden={!showHistory}>
+        {showHistory && <RequestHistory key={request.status} requestId={request.id} />}
+      </section>
     </article>
   );
 }
@@ -231,13 +282,52 @@ function AddItemForm({ onSubmit, busy }) {
 }
 
 function UtilizationReport({ report }) {
+  const downloadController = useRef(null);
+  const [downloading, setDownloading] = useState(false);
+  const [downloadError, setDownloadError] = useState(null);
+
+  useEffect(() => () => downloadController.current?.abort(), []);
+
+  const downloadCsv = async () => {
+    const controller = new AbortController();
+    downloadController.current = controller;
+    setDownloading(true);
+    setDownloadError(null);
+
+    try {
+      const csv = await api.utilizationCsv(controller.signal);
+      if (controller.signal.aborted) return;
+      const url = URL.createObjectURL(csv);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "borrowbox-utilization.csv";
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (error) {
+      if (!controller.signal.aborted) setDownloadError(error.message);
+    } finally {
+      if (!controller.signal.aborted) {
+        downloadController.current = null;
+        setDownloading(false);
+      }
+    }
+  };
+
   if (!report) return null;
   return (
     <section className="section-block" aria-labelledby="report-title">
-      <div className="section-heading">
+      <div className="section-heading report-heading">
         <div><p className="eyebrow">รายงาน</p><h2 id="report-title">การใช้งานอุปกรณ์</h2></div>
-        <span className="count-pill">ยืมอยู่ {report.totals.onLoanQuantity} / {report.totals.totalQuantity} ชิ้น</span>
+        <div className="report-actions">
+          <span className="count-pill">ยืมอยู่ {report.totals.onLoanQuantity} / {report.totals.totalQuantity} ชิ้น</span>
+          <button className="button button--secondary button--small" onClick={downloadCsv} disabled={downloading}>
+            {downloading ? "กำลังดาวน์โหลด…" : "ดาวน์โหลด CSV"}
+          </button>
+        </div>
       </div>
+      {downloadError && <p className="action-error" role="alert">ดาวน์โหลด CSV ไม่ได้: {downloadError}</p>}
       <div className="table-scroll"><table className="data-table">
         <thead><tr><th>อุปกรณ์</th><th>ทั้งหมด</th><th>ว่าง</th><th>ยืมอยู่</th><th>รออนุมัติ</th><th>รอยืนยันคืน</th><th>เกินกำหนด</th></tr></thead>
         <tbody>
@@ -262,31 +352,49 @@ function Dashboard({ user, onLogout, setNotice }) {
   const [query, setQuery] = useState("");
   const [busy, setBusy] = useState(false);
   const [borrowItem, setBorrowItem] = useState(null);
+  const latestQuery = useRef("");
+  const loadSequence = useRef(0);
 
   const load = useCallback(async () => {
+    const sequence = ++loadSequence.current;
     const custodian = user.role === "CUSTODIAN";
-    const [itemResult, requestResult, overdueResult, reportResult] = await Promise.all([
-      api.items(query),
-      api.requests(),
-      custodian ? api.overdue() : Promise.resolve(null),
-      custodian ? api.utilization() : Promise.resolve(null),
-    ]);
-    setItems(itemResult.items);
-    setReport(reportResult);
-    setRequests(requestResult.requests);
-    setOverdue(overdueResult ? overdueResult.requests : requestResult.requests.filter((request) => request.overdue));
-  }, [user.role, query]);
+    try {
+      const [itemResult, requestResult, overdueResult, reportResult] = await Promise.all([
+        api.items(latestQuery.current),
+        api.requests(),
+        custodian ? api.overdue() : Promise.resolve(null),
+        custodian ? api.utilization() : Promise.resolve(null),
+      ]);
+      if (sequence !== loadSequence.current) return;
+      setItems(itemResult.items);
+      setReport(reportResult);
+      setRequests(requestResult.requests);
+      setOverdue(overdueResult ? overdueResult.requests : requestResult.requests.filter((request) => request.overdue));
+    } catch (error) {
+      if (sequence === loadSequence.current) throw error;
+    }
+  }, [user.role]);
+
+  const changeQuery = (event) => {
+    const value = event.target.value;
+    latestQuery.current = value;
+    loadSequence.current += 1;
+    setQuery(value);
+  };
 
   useEffect(() => {
     // Sprint 3 F-09: debounce search typing; first load runs immediately.
     const timer = setTimeout(() => load().catch((error) => setNotice({ kind: "error", message: error.message })), query ? 300 : 0);
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      loadSequence.current += 1;
+    };
   }, [load, setNotice, query]);
 
   const run = async (action, successMessage) => {
     setBusy(true);
     try {
-      await action();
+      await action?.();
       await load();
       setNotice({ kind: "success", message: successMessage });
       return true;
@@ -325,7 +433,7 @@ function Dashboard({ user, onLogout, setNotice }) {
             <h1>สวัสดี, {user.displayName}</h1>
             <p>{user.role === "BORROWER" ? "เลือกอุปกรณ์ที่ต้องการ แล้วติดตามสถานะคำขอได้ที่นี่" : "ตรวจสอบคำขอและดูจำนวนอุปกรณ์คงเหลือในคลัง"}</p>
           </div>
-          <button className="button button--secondary" disabled={busy} onClick={() => run(load, "อัปเดตข้อมูลแล้ว")}>↻ อัปเดตข้อมูล</button>
+          <button className="button button--secondary" disabled={busy} onClick={() => run(null, "อัปเดตข้อมูลแล้ว")}>↻ อัปเดตข้อมูล</button>
         </section>
 
         <section className="stat-grid" aria-label="สถิติโดยสรุป">
@@ -363,7 +471,7 @@ function Dashboard({ user, onLogout, setNotice }) {
           </div>
           <label className="search-box">
             <span className="sr-only">ค้นหาอุปกรณ์</span>
-            <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} maxLength={100} placeholder="ค้นหาชื่อหรือรายละเอียดอุปกรณ์…" />
+            <input type="search" value={query} onChange={changeQuery} maxLength={100} placeholder="ค้นหาชื่อหรือรายละเอียดอุปกรณ์…" />
           </label>
           {items.length === 0 && query && <div className="empty-state"><span>⌕</span><h3>ไม่พบอุปกรณ์</h3><p>ลองใช้คำค้นอื่น</p></div>}
           <div className="item-grid">
@@ -454,7 +562,7 @@ export default function App() {
   return (
     <>
       <Notice notice={notice} onClose={() => setNotice(null)} />
-      {user ? <Dashboard user={user} onLogout={logout} setNotice={setNotice} /> : <Login onLogin={login} busy={busy} />}
+      {user ? <Dashboard key={user.id} user={user} onLogout={logout} setNotice={setNotice} /> : <Login onLogin={login} busy={busy} />}
     </>
   );
 }

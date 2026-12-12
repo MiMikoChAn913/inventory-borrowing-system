@@ -12,8 +12,15 @@ const fakeDb = (requests, items) => {
         if (!request) return null;
         return { ...request, item: items.find((i) => i.id === request.itemId) };
       },
-      update: async ({ where, data }) => Object.assign(requests.find((r) => r.id === where.id), data),
+      findUniqueOrThrow: async ({ where }) => requests.find((request) => request.id === where.id),
+      updateMany: async ({ where, data }) => {
+        const request = requests.find((entry) => entry.id === where.id && entry.status === where.status);
+        if (!request) return { count: 0 };
+        Object.assign(request, data);
+        return { count: 1 };
+      },
     },
+    borrowEvent: { create: async () => {} },
     item: {
       update: async ({ where, data }) => {
         calls.itemUpdates += 1;
