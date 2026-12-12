@@ -7,3 +7,8 @@ allowBuilds:
   esbuild: true
   prisma: true
 verifyDepsBeforeRun: false
+
+# Patched transitives for Prisma 6's configuration loader.
+overrides:
+  "@prisma/config>effect": "3.22.1"
+  "@prisma/config>deepmerge-ts": "8.0.2"
