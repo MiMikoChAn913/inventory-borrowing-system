@@ -10,7 +10,7 @@
 | F-06 Inventory administration | Custodian creates an item. | FR-07, BR-01, BR-04 | F-01 | 1 |
 | F-07 Due dates and overdue view | Required due date on requests, overdue flag, Custodian overdue list, no approval after due date. | FR-08, FR-09, BR-09, BR-10, BR-11 | F-03, F-04 | 2 |
 | F-08 Custodian return confirmation | Borrower return report (`RETURN_REQUESTED`) and Custodian confirmation that restores stock. | FR-06 v2.0, BR-06 v2.0, BR-12 | F-05 | 2 |
-| F-09 Search and reporting | Catalogue search; Custodian utilization report; CSV export (planned). | FR-10, FR-11, BR-13 | F-02, F-07, F-08 | 3 |
+| F-09 Search and reporting | Catalogue search; Custodian utilization report with CSV export. | FR-10, FR-11, BR-13 | F-02, F-07, F-08 | 3 |
 | F-10 Audit hardening | Append-only event history and release hardening. | FR-12, FR-13, BR-14, NFR-07 | All core features | 3 |
 
 ## Status at Deliverable 2 (2026-11-29)
@@ -22,3 +22,7 @@
 | F-09 search + report | Implemented and tested; in review (PR #32) | `docs/sprints/sprint-3/evidence/` |
 | F-09 CSV export | Planned | AC-RPT-04 |
 | F-10 | Specified, planned | AC-AUD-01..04, AC-HARD-01 |
+
+## Sprint 3 follow-up
+
+CSV export (AC-RPT-04) and audit history (AC-AUD-01..04) are implemented and pass local integration tests. The production dependency audit, Chrome checks at 320 px and seeded HTTP smoke passed locally. Final deployed smoke and independent UAT remain open.

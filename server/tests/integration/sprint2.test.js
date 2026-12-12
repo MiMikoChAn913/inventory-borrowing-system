@@ -34,6 +34,7 @@ const newItem = (name, quantity) =>
   db.item.create({ data: { name, description: "Sprint 2 test item", totalQuantity: quantity, availableQuantity: quantity } });
 
 before(async () => {
+  await db.borrowEvent.deleteMany();
   await db.borrowRequest.deleteMany();
   await db.session.deleteMany();
   await db.item.deleteMany();

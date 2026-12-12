@@ -27,6 +27,7 @@ let item;
 const dueDate = new Date(Date.now() + 7 * 60 * 60 * 1000 + 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
 
 before(async () => {
+  await db.borrowEvent.deleteMany();
   await db.borrowRequest.deleteMany();
   await db.session.deleteMany();
   await db.item.deleteMany();

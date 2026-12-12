@@ -13,7 +13,7 @@ import {
   SESSION_COOKIE,
 } from "./auth.js";
 import { createBorrowService } from "./borrowService.js";
-import { buildUtilizationReport } from "./domain/reports.js";
+import { buildUtilizationReport, formatUtilizationCsv } from "./domain/reports.js";
 import { AppError } from "./errors.js";
 
 const loginSchema = z.object({
@@ -97,14 +97,27 @@ export const createApp = (db, { now } = {}) => {
     res.json({ items });
   });
 
-  // Sprint 3 F-09 (FR-11, BR-13): Custodian-only utilization report.
+  const getUtilizationReport = async () => {
+    // Keep stock and loan status on the same snapshot when a transition updates both.
+    const [items, requests] = await db.$transaction(async (tx) => {
+      const activeItems = await tx.item.findMany({ where: { active: true }, orderBy: { name: "asc" } });
+      const itemRequests = await tx.borrowRequest.findMany({
+        where: { itemId: { in: activeItems.map((item) => item.id) } },
+        select: { itemId: true, status: true, quantity: true, dueAt: true },
+      });
+      return [activeItems, itemRequests];
+    }, { isolationLevel: "RepeatableRead" });
+    return buildUtilizationReport(items, requests, now ? now() : new Date());
+  };
+
+  // Sprint 3 F-09 (FR-11, BR-13): both representations use the same report and permissions.
   app.get("/api/reports/utilization", authenticated, requireRole("CUSTODIAN"), async (_req, res) => {
-    const items = await db.item.findMany({ where: { active: true }, orderBy: { name: "asc" } });
-    const requests = await db.borrowRequest.findMany({
-      where: { itemId: { in: items.map((item) => item.id) } },
-      select: { itemId: true, status: true, quantity: true, dueAt: true },
-    });
-    res.json(buildUtilizationReport(items, requests, now ? now() : new Date()));
+    res.set("Cache-Control", "private, no-store").json(await getUtilizationReport());
+  });
+  app.get("/api/reports/utilization.csv", authenticated, requireRole("CUSTODIAN"), async (_req, res) => {
+    const report = await getUtilizationReport();
+    res.attachment("borrowbox-utilization.csv").type("text/csv").set("Cache-Control", "private, no-store");
+    res.send(formatUtilizationCsv(report));
   });
   app.post("/api/items", authenticated, requireRole("CUSTODIAN"), async (req, res) => {
     const input = parse(itemSchema, req.body);
@@ -127,6 +140,10 @@ export const createApp = (db, { now } = {}) => {
       res.json({ requests });
     },
   );
+  app.get("/api/borrow-requests/:id/events", authenticated, requireRole("BORROWER", "CUSTODIAN"), async (req, res) => {
+    const events = await borrowService.listEvents(req.user, req.params.id);
+    res.set("Cache-Control", "private, no-store").json({ events });
+  });
   app.post(
     "/api/borrow-requests",
     authenticated,
